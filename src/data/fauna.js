@@ -4,12 +4,12 @@ export const FAUNA = [
     name: 'Zitronenfalter',
     latin: 'Gonepteryx rhamni',
     type: 'butterfly',
-    wingColor: '#e8e038',
+    wingColor: '#ebe334',
     spotColor: '#d97b1e',
-    activeSeasons: ['spring', 'summer', 'autumn'],
+    activeMonths: [3, 4, 5, 6, 7, 8, 9, 10],
     requiredPlants: ['frangula_alnus', 'crataegus_monogyna', 'lonicera_periclymenum', 'cornus_mas'],
     minMatches: 1,
-    reason: 'Angelockt durch Faulbaum (Raupenfutter) oder frühe Nektarblüher.'
+    reason: 'Braucht Faulbaum als Raupenfutter und frühe Frühlingsblüher.'
   },
   {
     id: 'tagpfauenauge',
@@ -18,22 +18,35 @@ export const FAUNA = [
     type: 'butterfly',
     wingColor: '#9e2a22',
     spotColor: '#3b66c4',
-    activeSeasons: ['spring', 'summer', 'autumn'],
+    activeMonths: [3, 4, 5, 6, 7, 8, 9, 10],
     requiredPlants: ['urtica_dioica', 'echium_vulgare', 'centaurea_jacea', 'dipsacus_fullonum', 'salvia_pratensis'],
     minMatches: 2,
-    reason: 'Nutzt Brennnesseln für Raupen und Disteln/Flockenblumen als Nektarbar.'
+    reason: 'Nutzt Brennnesseln für Raupen und Karde/Flockenblume als Nektarbar.'
   },
   {
     id: 'mauerbiene',
-    name: 'Rote Mauerbiene & Wildbienen',
-    latin: 'Osmia bicornis / Hoplitis',
+    name: 'Rote Mauerbiene',
+    latin: 'Osmia bicornis',
     type: 'bee',
     wingColor: '#d97724',
     spotColor: '#261e18',
-    activeSeasons: ['spring', 'summer', 'autumn'],
-    requiredPlants: ['echium_vulgare', 'cornus_mas', 'rosa_canina', 'salvia_pratensis', 'hedera_helix', 'lythrum_salicaria'],
+    activeMonths: [3, 4, 5, 6, 7, 8, 9, 10],
+    requiredPlants: ['echium_vulgare', 'cornus_mas', 'rosa_canina', 'salvia_pratensis', 'hedera_arborescens', 'hedera_helix'],
+    requiredTags: ['wildbienenhotel', 'kiesbeet'],
     minMatches: 1,
-    reason: 'Findet Pollen an Natternkopf, Kornelkirsche oder Efeu sowie Nistplätze.'
+    reason: 'Sammelt Pollen an Kornelkirsche, Natternkopf oder Strauch-Efeu.'
+  },
+  {
+    id: 'erdhummel',
+    name: 'Dunkle Erdhummel',
+    latin: 'Bombus terrestris',
+    type: 'bumblebee',
+    wingColor: '#f0c420',
+    spotColor: '#1a1816',
+    activeMonths: [3, 4, 5, 6, 7, 8, 9, 10],
+    requiredPlants: ['salvia_pratensis', 'lavandula_angustifolia', 'echium_vulgare', 'lythrum_salicaria', 'hedera_arborescens'],
+    minMatches: 1,
+    reason: 'Bestäubt Wiesensalbei, Lavendel, Blutweiderich und späten Efeu.'
   },
   {
     id: 'stieglitz',
@@ -43,10 +56,10 @@ export const FAUNA = [
     bodyColor: '#8c694a',
     headColor: '#c92323',
     wingStripe: '#f2cc30',
-    activeSeasons: ['spring', 'summer', 'autumn', 'winter'],
+    activeMonths: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
     requiredPlants: ['dipsacus_fullonum', 'betula_pendula', 'centaurea_jacea', 'sorbus_aucuparia'],
     minMatches: 1,
-    reason: 'Spezialisiert auf die Samenstände der Wilden Karde, Flockenblume und Birke.'
+    reason: 'Spezialisiert auf Samenstände der Wilden Karde, Flockenblume & Birke.'
   },
   {
     id: 'rotkehlchen',
@@ -56,10 +69,24 @@ export const FAUNA = [
     bodyColor: '#695647',
     headColor: '#d95b26',
     wingStripe: '#cfc8be',
-    activeSeasons: ['spring', 'summer', 'autumn', 'winter'],
-    requiredPlants: ['crataegus_monogyna', 'sorbus_aucuparia', 'taxus_baccata', 'viburnum_opulus', 'hedera_helix'],
+    activeMonths: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    requiredPlants: ['crataegus_monogyna', 'sambucus_nigra', 'sorbus_aucuparia', 'taxus_baccata', 'viburnum_opulus'],
+    requiredTags: ['komposttonne', 'totholzpyramide'],
     minMatches: 2,
-    reason: 'Nutzt dichte Hecken (Weißdorn, Eibe) als Deckung und frisst Beeren & Bodeninsekten.'
+    reason: 'Sucht Bodeninsekten an Kompost/Totholz und Deckung in heimischen Hecken.'
+  },
+  {
+    id: 'blaumeise',
+    name: 'Blaumeise',
+    latin: 'Cyanistes caeruleus',
+    type: 'bird',
+    bodyColor: '#e6c938',
+    headColor: '#2c6ec4',
+    wingStripe: '#4a8fe3',
+    activeMonths: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    requiredPlants: ['betula_pendula', 'crataegus_monogyna', 'sambucus_nigra', 'sorbus_aucuparia'],
+    minMatches: 2,
+    reason: 'Sucht Raupen in heimischen Laubbäumen (Birke, Weißdorn, Eberesche).'
   },
   {
     id: 'igel',
@@ -68,35 +95,36 @@ export const FAUNA = [
     type: 'hedgehog',
     bodyColor: '#59473a',
     headColor: '#9c836e',
-    activeSeasons: ['spring', 'summer', 'autumn'],
+    activeMonths: [4, 5, 6, 7, 8, 9, 10],
     requiredPlants: ['urtica_dioica', 'taxus_baccata', 'crataegus_monogyna'],
-    requiredTags: ['benjeshecke', 'totholzpyramide', 'wildstrauchhecke', 'staketenzaun'],
+    requiredTags: ['benjeshecke', 'totholzpyramide', 'komposttonne', 'wildstrauchhecke', 'staketenzaun'],
     minMatches: 1,
-    reason: 'Findet Unterschlupf in Benjeshecke, Laubhaufen oder unter dichten Wildsträuchern.'
+    reason: 'Findet Unterschlupf und Insekten an Benjeshecke, Laubhaufen & Kompost.'
   },
   {
     id: 'libelle',
     name: 'Blaugrüne Mosaikjungfer',
     latin: 'Aeshna cyanea',
     type: 'dragonfly',
-    wingColor: '#3699b8',
+    wingColor: '#2ea3c7',
     spotColor: '#63b846',
-    activeSeasons: ['summer', 'autumn'],
+    activeMonths: [6, 7, 8, 9, 10],
     requiredPlants: ['lythrum_salicaria', 'viburnum_opulus'],
     requiredTags: ['naturteich'],
     minMatches: 1,
     reason: 'Patrouilliert über dem Naturteich und nutzt Blutweiderich als Sitzwarte.'
   },
   {
-    id: 'schwebfliege',
-    name: 'Hainschwebfliege',
-    latin: 'Episyrphus balteatus',
-    type: 'bee',
-    wingColor: '#e6b830',
-    spotColor: '#1f1c18',
-    activeSeasons: ['spring', 'summer', 'autumn'],
-    requiredPlants: ['viburnum_opulus', 'echium_vulgare', 'lythrum_salicaria'],
-    minMatches: 1,
-    reason: 'Wichtiger Bestäuber und Blattlausjäger an offenen Dolden- und Lippenblüten.'
+    id: 'zauneidechse',
+    name: 'Zauneidechse',
+    latin: 'Lacerta agilis',
+    type: 'lizard',
+    bodyColor: '#52993e',
+    headColor: '#7a6348',
+    activeMonths: [4, 5, 6, 7, 8, 9],
+    requiredPlants: ['echium_vulgare', 'salvia_pratensis'],
+    requiredTags: ['trockenmauer', 'kiesbeet', 'totholzpyramide', 'kraeuterspirale'],
+    minMatches: 2,
+    reason: 'Sonnt sich auf Trockenmauern/Kiesbeeten und legt Eier im warmen Sandarium.'
   }
 ];

@@ -1,38 +1,63 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { PHENOLOGICAL_SEASONS } from './data/seasons.js';
 import { PLANTS } from './data/plants.js';
 import { FENCES } from './data/fences.js';
 import { STRUCTURES, GROUND_ZONES } from './data/structures.js';
 import { FAUNA } from './data/fauna.js';
 import { createPainterlyGrassTexture } from './engine/textures.js';
-import { buildPlantMesh, buildFenceSegmentMesh, buildStructureMesh, buildAnimalMesh } from './engine/builders.js';
+import { buildPlantMesh, buildZoneMesh, buildFenceSegmentMesh, buildStructureMesh, buildAnimalMesh } from './engine/builders.js';
 import { MinimapController } from './engine/minimap.js';
 
-const PLOT_W = 18;
-const PLOT_D = 14;
+const PLOT_PRESETS = {
+  rect: [
+    { x: -9, z: -7 }, { x: 9, z: -7 }, { x: 9, z: 7 }, { x: -9, z: 7 }
+  ],
+  large: [
+    { x: -12, z: -9 }, { x: 12, z: -9 }, { x: 12, z: 9 }, { x: -12, z: 9 }
+  ],
+  lshape: [
+    { x: -10, z: -8 }, { x: 10, z: -8 }, { x: 10, z: 0 }, { x: 2, z: 0 }, { x: 2, z: 8 }, { x: -10, z: 8 }
+  ],
+  trapez: [
+    { x: -8, z: -7 }, { x: 10, z: -8 }, { x: 9, z: 7 }, { x: -10, z: 6 }
+  ]
+};
 
 const state = {
-  season: 'summer',
+  seasonIndex: 4, // Hochsommer
   activeTab: 'plants',
-  toolMode: 'place', // 'place' | 'select' | 'zone'
+  toolMode: 'place', // 'place' | 'select' | 'zone' | 'erase-zone' | 'plot-edit'
+  showFaunaLabels: true,
+
   selectedPlantId: PLANTS[0].id,
   nurseryForm: PLANTS[0].nurseryForms[0].id,
   nurseryHeight: PLANTS[0].defaultHeight,
   placementRot: 0,
+
   selectedFenceId: FENCES[0].id,
   fenceHeight: 1.4,
   fenceStartPoint: null,
+
   selectedStructId: STRUCTURES[0].id,
   structRot: 0,
-  selectedZoneId: GROUND_ZONES[0].id,
 
-  // Placed entities
+  selectedZoneId: GROUND_ZONES[0].id,
+  zoneRadius: 1.8,
+
+  plotPoints: PLOT_PRESETS.rect.map(p => ({ ...p })),
   placedPlants: [],
   placedFences: [],
   placedStructures: [],
   placedZones: [],
-  selectedEntityUid: null
+
+  selectedEntityUid: null,
+  selectedEntityKind: null
 };
+
+function currentSeason() {
+  return PHENOLOGICAL_SEASONS[state.seasonIndex];
+}
 
 // --- THREE.JS SETUP ---
 const canvas = document.getElementById('three-canvas');
@@ -44,11 +69,11 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#8ec3d6');
-scene.fog = new THREE.FogExp2('#8ec3d6', 0.014);
+scene.background = new THREE.Color('#7ab8de');
+scene.fog = new THREE.FogExp2('#7ab8de', 0.013);
 
-const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 150);
-camera.position.set(11, 10.5, 13.5);
+const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 180);
+camera.position.set(12, 11, 14.5);
 
 const controls = new OrbitControls(camera, canvas);
 controls.target.set(0, 0.8, 0);
@@ -56,24 +81,23 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.07;
 controls.maxPolarAngle = Math.PI * 0.47;
 controls.minDistance = 2.5;
-controls.maxDistance = 32;
+controls.maxDistance = 42;
 controls.mouseButtons = {
-  LEFT: null, // Handled by our placement/selection raycaster
+  LEFT: null,
   MIDDLE: THREE.MOUSE.DOLLY,
   RIGHT: THREE.MOUSE.ROTATE
 };
 
-// Lighting
 const hemiLight = new THREE.HemisphereLight('#fff8e8', '#425e3c', 0.95);
 scene.add(hemiLight);
 
-const sunLight = new THREE.DirectionalLight('#fff1d6', 1.9);
-sunLight.position.set(12, 18, 10);
+const sunLight = new THREE.DirectionalLight('#ffefd0', 2.0);
+sunLight.position.set(13, 22, 8);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(2048, 2048);
 sunLight.shadow.camera.near = 2;
-sunLight.shadow.camera.far = 48;
-const d = 14;
+sunLight.shadow.camera.far = 58;
+const d = 18;
 sunLight.shadow.camera.left = -d;
 sunLight.shadow.camera.right = d;
 sunLight.shadow.camera.top = d;
@@ -81,41 +105,38 @@ sunLight.shadow.camera.bottom = -d;
 sunLight.shadow.bias = -0.0005;
 scene.add(sunLight);
 
-// Ground Plane (Garden Plot)
-const groundGeo = new THREE.PlaneGeometry(PLOT_W, PLOT_D, 24, 24);
-groundGeo.rotateX(-Math.PI / 2);
-const groundMat = new THREE.MeshStandardMaterial({
-  map: createPainterlyGrassTexture('summer'),
-  roughness: 0.92
-});
-const groundMesh = new THREE.Mesh(groundGeo, groundMat);
-groundMesh.receiveShadow = true;
-groundMesh.name = 'ground';
-scene.add(groundMesh);
+// Infinite virtual drag plane at y=0
+const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
-// Surrounding meadow apron for depth
-const apronGeo = new THREE.PlaneGeometry(110, 110);
+// Surrounding Meadow Apron
+const apronGeo = new THREE.PlaneGeometry(140, 140);
 apronGeo.rotateX(-Math.PI / 2);
-const apronMat = new THREE.MeshStandardMaterial({ color: '#456936', roughness: 1 });
+const apronMat = new THREE.MeshStandardMaterial({ color: '#466934', roughness: 1 });
 const apronMesh = new THREE.Mesh(apronGeo, apronMat);
-apronMesh.position.y = -0.03;
+apronMesh.position.y = -0.04;
 apronMesh.receiveShadow = true;
 scene.add(apronMesh);
 
-// Subtle plot border frame
-const borderGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(PLOT_W, 0.06, PLOT_D));
-const borderLine = new THREE.LineSegments(borderGeo, new THREE.LineBasicMaterial({ color: '#d8e8dc' }));
-borderLine.position.y = 0.03;
-scene.add(borderLine);
-
-// Containers
+// Groups
+const plotGroup = new THREE.Group();
+const plotHandlesGroup = new THREE.Group();
 const zonesGroup = new THREE.Group();
 const entitiesGroup = new THREE.Group();
 const faunaGroup = new THREE.Group();
 const previewGroup = new THREE.Group();
-scene.add(zonesGroup, entitiesGroup, faunaGroup, previewGroup);
+scene.add(plotGroup, zonesGroup, entitiesGroup, faunaGroup, previewGroup, plotHandlesGroup);
 
-// Fence start marker
+// Selection Highlight Ring
+const selectionRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.55, 0.72, 28),
+  new THREE.MeshBasicMaterial({ color: '#ffcf56', side: THREE.DoubleSide })
+);
+selectionRing.rotation.x = -Math.PI / 2;
+selectionRing.position.y = 0.05;
+selectionRing.visible = false;
+scene.add(selectionRing);
+
+// Fence Start Marker
 const startMarker = new THREE.Mesh(
   new THREE.CylinderGeometry(0.14, 0.14, 0.6, 10),
   new THREE.MeshStandardMaterial({ color: '#ffcf56', emissive: '#ff9900', emissiveIntensity: 0.4 })
@@ -123,55 +144,110 @@ const startMarker = new THREE.Mesh(
 startMarker.visible = false;
 scene.add(startMarker);
 
-// Minimap
-const minimap = new MinimapController(document.getElementById('minimap-canvas'), PLOT_W, PLOT_D);
+const minimap = new MinimapController(document.getElementById('minimap-canvas'));
 
-// --- SCENE REBUILD & SEASON UPDATES ---
+// --- CUSTOM POLYGON PLOT BUILDER ---
+let plotMesh = null;
+
+function computePolygonArea(pts) {
+  let area = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const j = (i + 1) % pts.length;
+    area += pts[i].x * pts[j].z - pts[j].x * pts[i].z;
+  }
+  return Math.abs(area) * 0.5;
+}
+
+function rebuildPlotGeometry() {
+  plotGroup.clear();
+  plotHandlesGroup.clear();
+
+  const shape = new THREE.Shape();
+  state.plotPoints.forEach((p, idx) => {
+    if (idx === 0) shape.moveTo(p.x, -p.z);
+    else shape.lineTo(p.x, -p.z);
+  });
+  shape.closePath();
+
+  const geo = new THREE.ShapeGeometry(shape);
+  geo.rotateX(-Math.PI / 2);
+
+  const mat = new THREE.MeshStandardMaterial({
+    map: createPainterlyGrassTexture(currentSeason()),
+    roughness: 0.92
+  });
+  plotMesh = new THREE.Mesh(geo, mat);
+  plotMesh.receiveShadow = true;
+  plotGroup.add(plotMesh);
+
+  // Crisp Border Line
+  const linePts = state.plotPoints.map(p => new THREE.Vector3(p.x, 0.04, p.z));
+  linePts.push(new THREE.Vector3(state.plotPoints[0].x, 0.04, state.plotPoints[0].z));
+  const borderLine = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(linePts),
+    new THREE.LineBasicMaterial({ color: state.toolMode === 'plot-edit' ? '#ffcf56' : '#dcebe0' })
+  );
+  plotGroup.add(borderLine);
+
+  // Area Display
+  const area = Math.round(computePolygonArea(state.plotPoints));
+  document.getElementById('plot-area-label').textContent = `${area} m²`;
+
+  // Interactive Corner & Midpoint Handles when in Plot Edit Mode
+  if (state.toolMode === 'plot-edit') {
+    const cornerMat = new THREE.MeshStandardMaterial({ color: '#ffcf56', emissive: '#b87a00', emissiveIntensity: 0.35 });
+    const midMat = new THREE.MeshStandardMaterial({ color: '#4dabf7', emissive: '#1864ab', emissiveIntensity: 0.35 });
+
+    state.plotPoints.forEach((p, i) => {
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.65, 12), cornerMat);
+      handle.position.set(p.x, 0.32, p.z);
+      handle.userData = { handleType: 'corner', index: i };
+      plotHandlesGroup.add(handle);
+
+      // Midpoint handle to insert a new vertex
+      const next = state.plotPoints[(i + 1) % state.plotPoints.length];
+      const mid = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), midMat);
+      mid.position.set((p.x + next.x) * 0.5, 0.24, (p.z + next.z) * 0.5);
+      mid.userData = { handleType: 'midpoint', afterIndex: i };
+      plotHandlesGroup.add(mid);
+    });
+  }
+}
+
 function applySeasonAtmosphere() {
-  const configs = {
-    spring: { sky: '#9cd1e3', sunColor: '#fff5e0', sunInt: 1.85, sunPos: [10, 17, 11], apron: '#53823e' },
-    summer: { sky: '#84bfe0', sunColor: '#fff0d1', sunInt: 2.05, sunPos: [12, 20, 9], apron: '#436934' },
-    autumn: { sky: '#c9b393', sunColor: '#ffd194', sunInt: 1.75, sunPos: [14, 12, 12], apron: '#666936' },
-    winter: { sky: '#b5c7cf', sunColor: '#e3f0ff', sunInt: 1.35, sunPos: [11, 9, 14], apron: '#82948b' }
-  };
-  const c = configs[state.season];
-  scene.background.set(c.sky);
-  scene.fog.color.set(c.sky);
-  sunLight.color.set(c.sunColor);
-  sunLight.intensity = c.sunInt;
-  sunLight.position.set(...c.sunPos);
-  groundMat.map = createPainterlyGrassTexture(state.season);
-  groundMat.needsUpdate = true;
-  apronMat.color.set(c.apron);
+  const s = currentSeason();
+  document.getElementById('season-name').textContent = s.name;
+  document.getElementById('season-indicator').textContent = s.indicator;
+  document.getElementById('season-slider').value = state.seasonIndex;
+
+  scene.background.set(s.sky);
+  scene.fog.color.set(s.sky);
+  sunLight.color.set(s.sunColor);
+  sunLight.intensity = s.sunInt;
+  sunLight.position.set(...s.sunPos);
+  apronMat.color.set(s.apron);
+  rebuildPlotGeometry();
 }
 
 function rebuildAllMeshes() {
-  // Zones
+  const sObj = currentSeason();
+
   zonesGroup.clear();
   state.placedZones.forEach(z => {
     const def = GROUND_ZONES.find(g => g.id === z.zoneId);
     if (!def) return;
-    const isWater = def.id === 'naturteich';
-    const geo = new THREE.CircleGeometry(z.radius, 24);
-    geo.rotateX(-Math.PI / 2);
-    const mat = new THREE.MeshStandardMaterial({
-      color: isWater && state.season === 'winter' ? '#b8dce8' : def.color,
-      roughness: isWater ? 0.15 : 0.95,
-      metalness: isWater ? 0.2 : 0
-    });
-    const m = new THREE.Mesh(geo, mat);
-    m.position.set(z.x, isWater ? 0.018 : 0.012, z.z);
-    m.receiveShadow = true;
-    zonesGroup.add(m);
+    const mesh = buildZoneMesh(def, z.radius, sObj);
+    mesh.position.set(z.x, 0, z.z);
+    mesh.userData = { uid: z.uid, kind: 'zone', label: `${def.name} (Boden)` };
+    zonesGroup.add(mesh);
   });
 
-  // Plants, Fences, Structures
   entitiesGroup.clear();
 
   state.placedPlants.forEach(item => {
     const def = PLANTS.find(p => p.id === item.plantId);
     if (!def) return;
-    const mesh = buildPlantMesh(def, item.nurseryForm, item.height, state.season);
+    const mesh = buildPlantMesh(def, item.nurseryForm, item.height, sObj);
     mesh.position.set(item.x, 0, item.z);
     mesh.rotation.y = item.rotation;
     mesh.userData = { uid: item.uid, kind: 'plant', label: `${def.name} (${item.height.toFixed(1)} m)` };
@@ -181,7 +257,7 @@ function rebuildAllMeshes() {
   state.placedFences.forEach(item => {
     const def = FENCES.find(f => f.id === item.fenceId);
     if (!def) return;
-    const mesh = buildFenceSegmentMesh(def, item.p1, item.p2, item.height, state.season);
+    const mesh = buildFenceSegmentMesh(def, item.p1, item.p2, item.height, sObj);
     mesh.userData = { uid: item.uid, kind: 'fence', label: def.name };
     entitiesGroup.add(mesh);
   });
@@ -189,20 +265,41 @@ function rebuildAllMeshes() {
   state.placedStructures.forEach(item => {
     const def = STRUCTURES.find(s => s.id === item.structId);
     if (!def) return;
-    const mesh = buildStructureMesh(def, state.season);
+    const mesh = buildStructureMesh(def, sObj);
     mesh.position.set(item.x, 0, item.z);
     mesh.rotation.y = item.rotation;
     mesh.userData = { uid: item.uid, kind: 'structure', label: def.name };
     entitiesGroup.add(mesh);
   });
 
+  updateSelectionRing();
   updateEcologyAndFauna();
 }
 
-// --- ECOLOGY & ANIMATED FAUNA ENGINE ---
+function updateSelectionRing() {
+  if (!state.selectedEntityUid) {
+    selectionRing.visible = false;
+    return;
+  }
+  const item =
+    state.placedPlants.find(x => x.uid === state.selectedEntityUid) ||
+    state.placedStructures.find(x => x.uid === state.selectedEntityUid) ||
+    state.placedZones.find(x => x.uid === state.selectedEntityUid);
+  if (item) {
+    selectionRing.position.set(item.x, 0.05, item.z);
+    const scale = item.radius ? item.radius * 1.35 : 1.1;
+    selectionRing.scale.set(scale, scale, 1);
+    selectionRing.visible = true;
+  } else {
+    selectionRing.visible = false;
+  }
+}
+
+// --- ECOLOGY & FAUNA ENGINE ---
 let activeFaunaAgents = [];
 
 function updateEcologyAndFauna() {
+  const sObj = currentSeason();
   const plantIds = new Set(state.placedPlants.map(p => p.plantId));
   const tagIds = new Set([
     ...state.placedFences.map(f => f.fenceId),
@@ -211,9 +308,13 @@ function updateEcologyAndFauna() {
   ]);
 
   let score = 0;
+  let invasiveList = [];
   state.placedPlants.forEach(p => {
     const d = PLANTS.find(x => x.id === p.plantId);
-    if (d) score += d.ecoScore;
+    if (d) {
+      score += d.ecoScore;
+      if (d.origin === 'invasiv' && !invasiveList.includes(d.name)) invasiveList.push(d.name);
+    }
   });
   state.placedFences.forEach(f => {
     const d = FENCES.find(x => x.id === f.fenceId);
@@ -223,30 +324,36 @@ function updateEcologyAndFauna() {
     const d = STRUCTURES.find(x => x.id === s.structId);
     if (d) score += d.ecoScore;
   });
-  const uniqueZones = new Set(state.placedZones.map(z => z.zoneId));
-  uniqueZones.forEach(zid => {
+  new Set(state.placedZones.map(z => z.zoneId)).forEach(zid => {
     const d = GROUND_ZONES.find(x => x.id === zid);
     if (d) score += d.ecoScore * 2;
   });
 
-  document.getElementById('bio-score').textContent = score;
-  const rankEl = document.getElementById('bio-rank');
-  const sumEl = document.getElementById('bio-summary');
-  if (score === 0) {
-    rankEl.textContent = 'Neuanlage';
-    sumEl.textContent = 'Platziere heimische Gehölze, Wildstauden und Kleinstrukturen, um Spezialisten anzulocken.';
-  } else if (score < 45) {
-    rankEl.textContent = 'Naturgarten-Start';
-    sumEl.textContent = 'Erste Nektarquellen sind vorhanden. Kombiniere Wildsträucher und Strukturen für mehr Vielfalt.';
-  } else if (score < 110) {
-    rankEl.textContent = 'Artenreiches Biotop';
-    sumEl.textContent = 'Starke Vernetzung! Schmetterlinge, Wildbienen und Gartenvögel finden Nahrung & Schutz.';
+  const warnBox = document.getElementById('invasive-warning');
+  if (invasiveList.length > 0) {
+    warnBox.classList.remove('hidden');
+    warnBox.innerHTML = `🚨 <strong>Invasive Arten im Garten:</strong> ${invasiveList.join(', ')}. Diese verdrängen heimische Flora und senken deinen Öko-Score.`;
   } else {
-    rankEl.textContent = 'Ökologisches Vorzeige-Refugium';
-    sumEl.textContent = 'Herausragende Strukturvielfalt mit Ganzjahres-Tracht, Nistplätzen und Winterquartieren.';
+    warnBox.classList.add('hidden');
   }
 
-  // Evaluate each fauna species
+  document.getElementById('bio-score').textContent = Math.max(0, score);
+  const rankEl = document.getElementById('bio-rank');
+  const sumEl = document.getElementById('bio-summary');
+  if (score <= 5) {
+    rankEl.textContent = 'Konventioneller Ziergarten';
+    sumEl.textContent = 'Kaum Nahrung für heimische Spezialisten. Ergänze heimische Wildsträucher & Stauden.';
+  } else if (score < 55) {
+    rankEl.textContent = 'Naturgarten-Start';
+    sumEl.textContent = 'Erste Lebensräume stehen! Kombiniere Gehölze, Kompost/Totholz und offene Blüten.';
+  } else if (score < 120) {
+    rankEl.textContent = 'Artenreiches Biotop';
+    sumEl.textContent = 'Starke Vernetzung: Schmetterlinge, Wildbienen und Gartenvögel finden Nahrung & Schutz.';
+  } else {
+    rankEl.textContent = 'Ökologisches Vorzeige-Refugium';
+    sumEl.textContent = 'Herausragende Strukturvielfalt durch alle 10 phänologischen Jahreszeiten!';
+  }
+
   faunaGroup.clear();
   activeFaunaAgents = [];
   const listEl = document.getElementById('animal-list');
@@ -257,29 +364,28 @@ function updateEcologyAndFauna() {
     const plantMatches = (f.requiredPlants || []).filter(pid => plantIds.has(pid));
     const tagMatches = (f.requiredTags || []).filter(tid => tagIds.has(tid));
     const totalMatches = plantMatches.length + tagMatches.length;
-    const seasonOk = f.activeSeasons.includes(state.season);
+    const seasonOk = (f.activeMonths || []).some(m => sObj.months.includes(m));
     const unlocked = totalMatches >= f.minMatches && seasonOk;
 
     if (unlocked) {
       presentCount++;
-      // Find anchor positions in garden matching this animal
       const anchors = [];
       state.placedPlants.forEach(p => {
         if ((f.requiredPlants || []).includes(p.plantId)) anchors.push({ x: p.x, y: p.height * 0.75, z: p.z });
       });
       state.placedStructures.forEach(s => {
-        if ((f.requiredTags || []).includes(s.structId)) anchors.push({ x: s.x, y: 0.5, z: s.z });
+        if ((f.requiredTags || []).includes(s.structId)) anchors.push({ x: s.x, y: 0.45, z: s.z });
       });
       state.placedZones.forEach(z => {
-        if ((f.requiredTags || []).includes(z.zoneId)) anchors.push({ x: z.x, y: 0.4, z: z.z });
+        if ((f.requiredTags || []).includes(z.zoneId)) anchors.push({ x: z.x, y: 0.35, z: z.z });
       });
       if (anchors.length === 0) anchors.push({ x: 0, y: 0.8, z: 0 });
 
       const spawnCount = Math.min(3, Math.max(1, totalMatches));
       for (let i = 0; i < spawnCount; i++) {
         const anchor = anchors[i % anchors.length];
-        const mesh = buildAnimalMesh(f);
-        const startY = f.type === 'hedgehog' ? 0.02 : Math.max(0.45, anchor.y + 0.3);
+        const mesh = buildAnimalMesh(f, state.showFaunaLabels && i === 0);
+        const startY = f.type === 'hedgehog' || f.type === 'lizard' ? 0.03 : Math.max(0.5, anchor.y + 0.35);
         mesh.position.set(anchor.x, startY, anchor.z);
         faunaGroup.add(mesh);
         activeFaunaAgents.push({
@@ -287,8 +393,8 @@ function updateEcologyAndFauna() {
           type: f.type,
           anchor,
           phase: Math.random() * Math.PI * 2,
-          radius: 0.7 + Math.random() * 1.4,
-          speed: f.type === 'hedgehog' ? 0.45 : f.type === 'dragonfly' ? 1.8 : 1.25
+          radius: 0.65 + Math.random() * 1.3,
+          speed: f.type === 'hedgehog' ? 0.4 : f.type === 'lizard' ? 0.65 : f.type === 'dragonfly' ? 1.8 : 1.2
         });
       }
     }
@@ -300,7 +406,7 @@ function updateEcologyAndFauna() {
         <span>${unlocked ? '✅' : '🔒'} ${f.name}</span>
         <small><em>${f.latin}</em></small>
       </div>
-      <p>${unlocked ? f.reason : (!seasonOk && totalMatches >= f.minMatches ? 'Im Winter in Winterruhe / Zugvogel.' : f.reason)}</p>
+      <p>${unlocked ? f.reason : (!seasonOk && totalMatches >= f.minMatches ? 'In dieser phänologischen Phase in Winterruhe / inaktiv.' : f.reason)}</p>
     `;
     listEl.appendChild(card);
   });
@@ -308,85 +414,144 @@ function updateEcologyAndFauna() {
   document.getElementById('animal-count').textContent = presentCount;
 }
 
-// --- RAYCASTING & INTERACTION ---
+// --- RAYCASTING, DRAG-MOVE, ZONE ERASER & PLOT EDITING ---
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
+
 let isDraggingZone = false;
 let lastZoneDrop = null;
+let draggingEntity = null; // { uid, kind, offsetX, offsetZ }
+let draggingPlotCornerIdx = null;
 
-function getPointerGroundHit(event) {
+function setPointer(e) {
   const rect = canvas.getBoundingClientRect();
-  pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-  pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
-  const hits = raycaster.intersectObject(groundMesh);
-  return hits.length > 0 ? hits[0].point : null;
 }
 
-function getPointerEntityHit(event) {
-  const rect = canvas.getBoundingClientRect();
-  pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-  pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-  raycaster.setFromCamera(pointer, camera);
-  const hits = raycaster.intersectObjects(entitiesGroup.children, true);
+function getGroundHit(e, allowOutsidePlot = false) {
+  setPointer(e);
+  if (!allowOutsidePlot && plotMesh) {
+    const hits = raycaster.intersectObject(plotMesh);
+    if (hits.length > 0) return hits[0].point;
+    return null;
+  }
+  const target = new THREE.Vector3();
+  return raycaster.ray.intersectPlane(dragPlane, target) ? target : null;
+}
+
+function getHitFromGroup(e, group) {
+  setPointer(e);
+  const hits = raycaster.intersectObjects(group.children, true);
   if (hits.length === 0) return null;
   let obj = hits[0].object;
-  while (obj.parent && obj.parent !== entitiesGroup) obj = obj.parent;
-  return obj.userData?.uid ? obj : null;
+  while (obj.parent && obj.parent !== group) obj = obj.parent;
+  return obj;
 }
 
 function updateHoverPreview(pt) {
   previewGroup.clear();
   if (!pt || state.toolMode !== 'place') return;
+  const sObj = currentSeason();
 
   if (state.activeTab === 'plants') {
     const def = PLANTS.find(p => p.id === state.selectedPlantId);
-    const ghost = buildPlantMesh(def, state.nurseryForm, state.nurseryHeight, state.season);
+    const ghost = buildPlantMesh(def, state.nurseryForm, state.nurseryHeight, sObj);
     ghost.position.set(pt.x, 0, pt.z);
     ghost.rotation.y = THREE.MathUtils.degToRad(state.placementRot);
     ghost.traverse(c => {
       if (c.isMesh) {
         c.material = c.material.clone();
         c.material.transparent = true;
-        c.material.opacity = 0.58;
+        c.material.opacity = 0.56;
       }
     });
     previewGroup.add(ghost);
   } else if (state.activeTab === 'structures') {
     const def = STRUCTURES.find(s => s.id === state.selectedStructId);
-    const ghost = buildStructureMesh(def, state.season);
+    const ghost = buildStructureMesh(def, sObj);
     ghost.position.set(pt.x, 0, pt.z);
     ghost.rotation.y = THREE.MathUtils.degToRad(state.structRot);
     ghost.traverse(c => {
       if (c.isMesh) {
         c.material = c.material.clone();
         c.material.transparent = true;
-        c.material.opacity = 0.58;
+        c.material.opacity = 0.56;
       }
     });
     previewGroup.add(ghost);
   } else if (state.activeTab === 'fences' && state.fenceStartPoint) {
     const def = FENCES.find(f => f.id === state.selectedFenceId);
-    const ghost = buildFenceSegmentMesh(def, state.fenceStartPoint, pt, state.fenceHeight, state.season);
+    const ghost = buildFenceSegmentMesh(def, state.fenceStartPoint, pt, state.fenceHeight, sObj);
     previewGroup.add(ghost);
   }
 }
 
 canvas.addEventListener('pointermove', e => {
-  const pt = getPointerGroundHit(e);
-  if (isDraggingZone && pt && state.toolMode === 'zone') {
-    if (!lastZoneDrop || pt.distanceTo(lastZoneDrop) > 0.75) {
-      paintZoneAt(pt);
-      lastZoneDrop = pt.clone();
+  // 1. Dragging a Plot Corner Vertex
+  if (draggingPlotCornerIdx !== null) {
+    const pt = getGroundHit(e, true);
+    if (pt) {
+      state.plotPoints[draggingPlotCornerIdx].x = Math.max(-24, Math.min(24, Math.round(pt.x * 2) / 2));
+      state.plotPoints[draggingPlotCornerIdx].z = Math.max(-24, Math.min(24, Math.round(pt.z * 2) / 2));
+      rebuildPlotGeometry();
     }
     return;
   }
+
+  // 2. Dragging a Selected Object (Plant, Structure, or Zone!)
+  if (draggingEntity) {
+    const pt = getGroundHit(e, true);
+    if (pt) {
+      const nx = pt.x + draggingEntity.offsetX;
+      const nz = pt.z + draggingEntity.offsetZ;
+      const targetList =
+        draggingEntity.kind === 'plant' ? state.placedPlants :
+        draggingEntity.kind === 'structure' ? state.placedStructures :
+        draggingEntity.kind === 'zone' ? state.placedZones : null;
+      const item = targetList?.find(x => x.uid === draggingEntity.uid);
+      if (item) {
+        item.x = nx;
+        item.z = nz;
+        const container = draggingEntity.kind === 'zone' ? zonesGroup : entitiesGroup;
+        const mesh = container.children.find(c => c.userData.uid === draggingEntity.uid);
+        if (mesh) mesh.position.set(nx, 0, nz);
+        updateSelectionRing();
+      }
+    }
+    return;
+  }
+
+  // 3. Painting or Erasing Ground Zones while holding left mouse
+  if (isDraggingZone) {
+    const pt = getGroundHit(e, false);
+    if (pt && state.toolMode === 'zone') {
+      if (!lastZoneDrop || pt.distanceTo(lastZoneDrop) > 0.7) {
+        paintZoneAt(pt);
+        lastZoneDrop = pt.clone();
+      }
+    } else if (state.toolMode === 'erase-zone') {
+      eraseZoneAtPointer(e);
+    }
+    return;
+  }
+
+  const pt = getGroundHit(e, false);
   updateHoverPreview(pt);
 });
 
 canvas.addEventListener('pointerdown', e => {
+  // Right-click handling
   if (e.button === 2) {
-    // Cancel active fence line on right click
+    if (state.toolMode === 'plot-edit' && state.plotPoints.length > 3) {
+      const h = getHitFromGroup(e, plotHandlesGroup);
+      if (h && h.userData.handleType === 'corner') {
+        state.plotPoints.splice(h.userData.index, 1);
+        rebuildPlotGeometry();
+        return;
+      }
+    }
     if (state.fenceStartPoint) {
       state.fenceStartPoint = null;
       startMarker.visible = false;
@@ -396,17 +561,58 @@ canvas.addEventListener('pointerdown', e => {
   }
   if (e.button !== 0) return;
 
+  // PLOT EDIT MODE
+  if (state.toolMode === 'plot-edit') {
+    const h = getHitFromGroup(e, plotHandlesGroup);
+    if (h) {
+      if (h.userData.handleType === 'corner') {
+        draggingPlotCornerIdx = h.userData.index;
+      } else if (h.userData.handleType === 'midpoint') {
+        const idx = h.userData.afterIndex;
+        const p1 = state.plotPoints[idx];
+        const p2 = state.plotPoints[(idx + 1) % state.plotPoints.length];
+        state.plotPoints.splice(idx + 1, 0, { x: (p1.x + p2.x) * 0.5, z: (p1.z + p2.z) * 0.5 });
+        draggingPlotCornerIdx = idx + 1;
+        rebuildPlotGeometry();
+      }
+    }
+    return;
+  }
+
+  // ZONE ERASER MODE
+  if (state.toolMode === 'erase-zone') {
+    isDraggingZone = true;
+    eraseZoneAtPointer(e);
+    return;
+  }
+
+  // SELECT & DRAG-MOVE MODE
   if (state.toolMode === 'select') {
-    const hitObj = getPointerEntityHit(e);
-    if (hitObj) {
-      selectEntity(hitObj.userData.uid, hitObj.userData.label);
+    const hitEntity = getHitFromGroup(e, entitiesGroup);
+    const hitZone = !hitEntity ? getHitFromGroup(e, zonesGroup) : null;
+    const hitObj = hitEntity || hitZone;
+
+    if (hitObj && hitObj.userData?.uid) {
+      selectEntity(hitObj.userData.uid, hitObj.userData.kind, hitObj.userData.label);
+      if (hitObj.userData.kind !== 'fence') {
+        const pt = getGroundHit(e, true);
+        if (pt) {
+          draggingEntity = {
+            uid: hitObj.userData.uid,
+            kind: hitObj.userData.kind,
+            offsetX: hitObj.position.x - pt.x,
+            offsetZ: hitObj.position.z - pt.z
+          };
+        }
+      }
     } else {
       clearSelection();
     }
     return;
   }
 
-  const pt = getPointerGroundHit(e);
+  // PLACEMENT & ZONE PAINTING
+  const pt = getGroundHit(e, false);
   if (!pt) return;
 
   if (state.toolMode === 'zone') {
@@ -423,8 +629,7 @@ canvas.addEventListener('pointerdown', e => {
       plantId: def.id,
       nurseryForm: state.nurseryForm,
       height: state.nurseryHeight,
-      x: pt.x,
-      z: pt.z,
+      x: pt.x, z: pt.z,
       rotation: THREE.MathUtils.degToRad(state.placementRot)
     });
     rebuildAllMeshes();
@@ -433,8 +638,7 @@ canvas.addEventListener('pointerdown', e => {
     state.placedStructures.push({
       uid: 'st_' + Date.now() + Math.random(),
       structId: def.id,
-      x: pt.x,
-      z: pt.z,
+      x: pt.x, z: pt.z,
       rotation: THREE.MathUtils.degToRad(state.structRot)
     });
     rebuildAllMeshes();
@@ -452,7 +656,6 @@ canvas.addEventListener('pointerdown', e => {
         p2: { x: pt.x, z: pt.z },
         height: state.fenceHeight
       });
-      // Continue chain from endpoint!
       state.fenceStartPoint = { x: pt.x, z: pt.z };
       startMarker.position.set(pt.x, 0.3, pt.z);
       rebuildAllMeshes();
@@ -462,6 +665,11 @@ canvas.addEventListener('pointerdown', e => {
 
 window.addEventListener('pointerup', () => {
   isDraggingZone = false;
+  if (draggingEntity) {
+    draggingEntity = null;
+    updateEcologyAndFauna();
+  }
+  draggingPlotCornerIdx = null;
 });
 
 window.addEventListener('keydown', e => {
@@ -470,6 +678,7 @@ window.addEventListener('keydown', e => {
     startMarker.visible = false;
     previewGroup.clear();
     clearSelection();
+    if (state.toolMode === 'plot-edit') exitPlotEditMode();
   } else if (e.key.toLowerCase() === 'r') {
     state.placementRot = (state.placementRot + 45) % 360;
     state.structRot = (state.structRot + 45) % 360;
@@ -488,23 +697,35 @@ function paintZoneAt(pt) {
   state.placedZones.push({
     uid: 'zn_' + Date.now() + Math.random(),
     zoneId: def.id,
-    x: pt.x,
-    z: pt.z,
-    radius: def.radius
+    x: pt.x, z: pt.z,
+    radius: state.zoneRadius
   });
   rebuildAllMeshes();
 }
 
-function selectEntity(uid, label) {
+function eraseZoneAtPointer(e) {
+  const hitZone = getHitFromGroup(e, zonesGroup);
+  if (hitZone && hitZone.userData?.uid) {
+    state.placedZones = state.placedZones.filter(z => z.uid !== hitZone.userData.uid);
+    if (state.selectedEntityUid === hitZone.userData.uid) clearSelection();
+    rebuildAllMeshes();
+  }
+}
+
+function selectEntity(uid, kind, label) {
   state.selectedEntityUid = uid;
-  const bar = document.getElementById('inspector-bar');
-  bar.classList.remove('hidden');
+  state.selectedEntityKind = kind;
+  document.getElementById('inspector-bar').classList.remove('hidden');
   document.getElementById('inspector-title').textContent = `Ausgewählt: ${label}`;
+  document.getElementById('btn-rotate-selected').style.display = (kind === 'plant' || kind === 'structure') ? 'inline-block' : 'none';
+  updateSelectionRing();
 }
 
 function clearSelection() {
   state.selectedEntityUid = null;
+  state.selectedEntityKind = null;
   document.getElementById('inspector-bar').classList.add('hidden');
+  selectionRing.visible = false;
 }
 
 function deleteSelectedEntity() {
@@ -513,11 +734,12 @@ function deleteSelectedEntity() {
   state.placedPlants = state.placedPlants.filter(x => x.uid !== uid);
   state.placedFences = state.placedFences.filter(x => x.uid !== uid);
   state.placedStructures = state.placedStructures.filter(x => x.uid !== uid);
+  state.placedZones = state.placedZones.filter(x => x.uid !== uid);
   clearSelection();
   rebuildAllMeshes();
 }
 
-// --- UI INITIALIZATION ---
+// --- UI RENDERING & EVENTS ---
 function setToolMode(mode, labelText) {
   state.toolMode = mode;
   state.fenceStartPoint = null;
@@ -525,18 +747,35 @@ function setToolMode(mode, labelText) {
   previewGroup.clear();
 
   const statusBar = document.getElementById('tool-status');
-  const statusText = document.getElementById('tool-status-text');
   statusBar.classList.toggle('select-active', mode === 'select');
-  statusText.textContent = labelText;
+  statusBar.classList.toggle('eraser-active', mode === 'erase-zone');
+  document.getElementById('tool-status-text').textContent = labelText;
+
+  document.getElementById('btn-zone-eraser').classList.toggle('active-btn', mode === 'erase-zone');
+  document.getElementById('btn-plot-mode').classList.toggle('active-btn', mode === 'plot-edit');
+  document.getElementById('plot-editor-bar').classList.toggle('hidden', mode !== 'plot-edit');
+  rebuildPlotGeometry();
+}
+
+function exitPlotEditMode() {
+  setToolMode('place', 'Modus: Objekt platzieren');
+}
+
+function originLabel(origin) {
+  if (origin === 'heimisch') return 'Heimisch';
+  if (origin === 'invasiv') return 'Invasiv!';
+  return 'Nicht heimisch';
 }
 
 function renderPlantCatalog() {
+  const origin = document.getElementById('filter-origin').value;
   const cat = document.getElementById('filter-category').value;
   const light = document.getElementById('filter-light').value;
   const container = document.getElementById('plant-list');
   container.innerHTML = '';
 
   PLANTS.filter(p => {
+    if (origin !== 'all' && p.origin !== origin) return false;
     if (cat !== 'all' && p.category !== cat) return false;
     if (light !== 'all' && !p.light.includes(light)) return false;
     return true;
@@ -545,17 +784,20 @@ function renderPlantCatalog() {
     card.className = `item-card ${p.id === state.selectedPlantId ? 'selected' : ''}`;
     card.innerHTML = `
       <div class="item-card-top">
-        <span class="item-swatch" style="background:${p.foliageSummer}"></span>
-        <strong>${p.name}</strong>
+        <div class="item-card-title">
+          <span class="item-swatch" style="background:${p.foliageSummer}"></span>
+          <strong>${p.name}</strong>
+        </div>
+        <span class="mini-dot ${p.origin}" title="${originLabel(p.origin)}"></span>
       </div>
       <small><em>${p.latin}</em></small>
-      <small>${p.minHeight}–${p.maxHeight} m · ${p.light.join('/')}</small>
+      <small>${p.minHeight}–${p.maxHeight} m · ${originLabel(p.origin)}</small>
     `;
     card.onclick = () => {
       state.selectedPlantId = p.id;
       state.nurseryForm = p.nurseryForms[0].id;
       state.nurseryHeight = p.defaultHeight;
-      setToolMode('place', `Modus: ${p.name} platzieren`);
+      setToolMode('place', `Platzieren: ${p.name}`);
       updateNurseryConfigurator();
       renderPlantCatalog();
     };
@@ -569,6 +811,10 @@ function updateNurseryConfigurator() {
   document.getElementById('selected-plant-name').textContent = p.name;
   document.getElementById('selected-plant-latin').textContent = p.latin;
   document.getElementById('selected-plant-desc').textContent = p.desc;
+
+  const badge = document.getElementById('selected-plant-origin-badge');
+  badge.className = `origin-badge origin-${p.origin}`;
+  badge.textContent = originLabel(p.origin);
 
   const formSelect = document.getElementById('nursery-form');
   formSelect.innerHTML = '';
@@ -587,7 +833,7 @@ function updateNurseryConfigurator() {
   document.getElementById('nursery-height-val').textContent = `${state.nurseryHeight.toFixed(1)} m`;
 
   const tagsEl = document.getElementById('selected-plant-eco');
-  tagsEl.innerHTML = p.ecoTags.map(t => `<span class="eco-tag">${t}</span>`).join('');
+  tagsEl.innerHTML = p.ecoTags.map(t => `<span class="eco-tag ${t.includes('⚠️') || t.includes('🚨') ? 'tag-warn' : ''}">${t}</span>`).join('');
 }
 
 function renderFenceCatalog() {
@@ -598,14 +844,16 @@ function renderFenceCatalog() {
     card.className = `item-card ${f.id === state.selectedFenceId ? 'selected' : ''}`;
     card.innerHTML = `
       <div class="item-card-top">
-        <span class="item-swatch" style="background:${f.color}"></span>
-        <strong>${f.name}</strong>
+        <div class="item-card-title">
+          <span class="item-swatch" style="background:${f.color}"></span>
+          <strong>${f.name}</strong>
+        </div>
       </div>
       <small>${f.desc}</small>
     `;
     card.onclick = () => {
       state.selectedFenceId = f.id;
-      setToolMode('place', `Modus: ${f.name} ziehen (Start/Ziel klicken)`);
+      setToolMode('place', `Ziehen: ${f.name} (Start/Ziel klicken)`);
       renderFenceCatalog();
     };
     container.appendChild(card);
@@ -620,14 +868,16 @@ function renderStructureAndZoneCatalog() {
     card.className = `item-card ${s.id === state.selectedStructId && state.toolMode === 'place' ? 'selected' : ''}`;
     card.innerHTML = `
       <div class="item-card-top">
-        <span class="item-swatch" style="background:${s.color}"></span>
-        <strong>${s.name}</strong>
+        <div class="item-card-title">
+          <span class="item-swatch" style="background:${s.color}"></span>
+          <strong>${s.name}</strong>
+        </div>
       </div>
       <small>${s.desc}</small>
     `;
     card.onclick = () => {
       state.selectedStructId = s.id;
-      setToolMode('place', `Modus: ${s.name} platzieren`);
+      setToolMode('place', `Platzieren: ${s.name}`);
       renderStructureAndZoneCatalog();
     };
     sContainer.appendChild(card);
@@ -640,8 +890,10 @@ function renderStructureAndZoneCatalog() {
     card.className = `item-card ${z.id === state.selectedZoneId && state.toolMode === 'zone' ? 'selected' : ''}`;
     card.innerHTML = `
       <div class="item-card-top">
-        <span class="item-swatch" style="background:${z.color}"></span>
-        <strong>${z.name}</strong>
+        <div class="item-card-title">
+          <span class="item-swatch" style="background:${z.color}"></span>
+          <strong>${z.name}</strong>
+        </div>
       </div>
       <small>${z.desc}</small>
     `;
@@ -654,17 +906,17 @@ function renderStructureAndZoneCatalog() {
   });
 }
 
-// Event bindings
-document.querySelectorAll('.season-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.season-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    state.season = btn.dataset.season;
-    applySeasonAtmosphere();
-    rebuildAllMeshes();
-  });
-});
+// Season Controls
+function setSeasonIndex(idx) {
+  state.seasonIndex = (idx + PHENOLOGICAL_SEASONS.length) % PHENOLOGICAL_SEASONS.length;
+  applySeasonAtmosphere();
+  rebuildAllMeshes();
+}
+document.getElementById('season-slider').addEventListener('input', e => setSeasonIndex(parseInt(e.target.value, 10)));
+document.getElementById('btn-season-prev').addEventListener('click', () => setSeasonIndex(state.seasonIndex - 1));
+document.getElementById('btn-season-next').addEventListener('click', () => setSeasonIndex(state.seasonIndex + 1));
 
+// Tabs
 document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -672,27 +924,44 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.classList.add('active');
     state.activeTab = btn.dataset.tab;
     document.getElementById(`panel-${state.activeTab}`).classList.add('active');
-
-    if (state.activeTab !== 'ecology') {
-      setToolMode('place', 'Modus: Objekt platzieren (Klick in 3D-Szene)');
+    if (state.activeTab !== 'ecology' && state.toolMode !== 'plot-edit') {
+      setToolMode('place', 'Modus: Objekt platzieren');
     }
   });
 });
 
 document.getElementById('btn-select-mode').addEventListener('click', () => {
-  if (state.toolMode === 'select') {
-    setToolMode('place', 'Modus: Objekt platzieren (Klick in 3D-Szene)');
-  } else {
-    setToolMode('select', 'Auswahlmodus: Objekt anklicken zum Drehen/Löschen');
-  }
+  if (state.toolMode === 'select') setToolMode('place', 'Modus: Objekt platzieren');
+  else setToolMode('select', 'Auswahlmodus: Anklicken & Ziehen zum Verschieben');
 });
 
+document.getElementById('btn-zone-eraser').addEventListener('click', () => {
+  if (state.toolMode === 'erase-zone') setToolMode('zone', 'Bodenpinsel aktiv');
+  else setToolMode('erase-zone', 'Radiergummi: Klicke/ziehe über Bodenzonen zum Löschen');
+  renderStructureAndZoneCatalog();
+});
+
+document.getElementById('btn-plot-mode').addEventListener('click', () => {
+  if (state.toolMode === 'plot-edit') exitPlotEditMode();
+  else setToolMode('plot-edit', 'Grundriss-Editor aktiv (Ecken verschieben)');
+});
+document.getElementById('btn-plot-done').addEventListener('click', exitPlotEditMode);
+
+document.querySelectorAll('.plot-preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const preset = PLOT_PRESETS[btn.dataset.preset];
+    if (preset) {
+      state.plotPoints = preset.map(p => ({ ...p }));
+      rebuildPlotGeometry();
+    }
+  });
+});
+
+document.getElementById('filter-origin').addEventListener('change', renderPlantCatalog);
 document.getElementById('filter-category').addEventListener('change', renderPlantCatalog);
 document.getElementById('filter-light').addEventListener('change', renderPlantCatalog);
 
-document.getElementById('nursery-form').addEventListener('change', e => {
-  state.nurseryForm = e.target.value;
-});
+document.getElementById('nursery-form').addEventListener('change', e => { state.nurseryForm = e.target.value; });
 document.getElementById('nursery-height').addEventListener('input', e => {
   state.nurseryHeight = parseFloat(e.target.value);
   document.getElementById('nursery-height-val').textContent = `${state.nurseryHeight.toFixed(1)} m`;
@@ -709,6 +978,14 @@ document.getElementById('struct-rot').addEventListener('input', e => {
   state.structRot = parseInt(e.target.value, 10);
   document.getElementById('struct-rot-val').textContent = `${state.structRot}°`;
 });
+document.getElementById('zone-radius').addEventListener('input', e => {
+  state.zoneRadius = parseFloat(e.target.value);
+  document.getElementById('zone-radius-val').textContent = `${state.zoneRadius.toFixed(1)} m`;
+});
+document.getElementById('toggle-fauna-labels').addEventListener('change', e => {
+  state.showFaunaLabels = e.target.checked;
+  updateEcologyAndFauna();
+});
 
 document.getElementById('btn-delete-selected').addEventListener('click', deleteSelectedEntity);
 document.getElementById('btn-rotate-selected').addEventListener('click', () => {
@@ -721,11 +998,11 @@ document.getElementById('btn-rotate-selected').addEventListener('click', () => {
   }
 });
 
-// Export / Import / Clear / Demo Garden
+// Export / Import / Clear / Demo
 document.getElementById('btn-export').addEventListener('click', () => {
   const payload = {
-    version: '1.0',
-    plot: { width: PLOT_W, depth: PLOT_D },
+    version: '2.0',
+    plotPoints: state.plotPoints,
     placedPlants: state.placedPlants,
     placedFences: state.placedFences,
     placedStructures: state.placedStructures,
@@ -734,7 +1011,7 @@ document.getElementById('btn-export').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'mein-naturgarten.json';
+  a.download = 'mein-naturgarten-v2.json';
   a.click();
 });
 
@@ -745,10 +1022,12 @@ document.getElementById('input-import').addEventListener('change', e => {
   reader.onload = () => {
     try {
       const data = JSON.parse(reader.result);
+      if (Array.isArray(data.plotPoints) && data.plotPoints.length >= 3) state.plotPoints = data.plotPoints;
       state.placedPlants = data.placedPlants || [];
       state.placedFences = data.placedFences || [];
       state.placedStructures = data.placedStructures || [];
       state.placedZones = data.placedZones || [];
+      rebuildPlotGeometry();
       rebuildAllMeshes();
     } catch {
       alert('Ungültige Naturgarten-JSON-Datei.');
@@ -767,18 +1046,21 @@ document.getElementById('btn-clear').addEventListener('click', () => {
 });
 
 function loadDemoGarden() {
+  state.plotPoints = PLOT_PRESETS.rect.map(p => ({ ...p }));
   state.placedZones = [
-    { uid: 'z1', zoneId: 'wildwiese', x: 1.5, z: 1.2, radius: 3.2 },
-    { uid: 'z2', zoneId: 'naturteich', x: 4.2, z: -1.8, radius: 2.1 },
+    { uid: 'z1', zoneId: 'wildwiese', x: 1.5, z: 1.4, radius: 3.1 },
+    { uid: 'z2', zoneId: 'naturteich', x: 4.4, z: -1.8, radius: 2.1 },
     { uid: 'z3', zoneId: 'kiesbeet', x: -1.8, z: 3.4, radius: 2.0 },
-    { uid: 'z4', zoneId: 'mulchpfad', x: -2.2, z: -0.5, radius: 1.3 }
+    { uid: 'z4', zoneId: 'mulchpfad', x: -2.4, z: -0.5, radius: 1.3 },
+    { uid: 'z5', zoneId: 'naturstein_terrasse', x: -5.4, z: -2.2, radius: 1.7 }
   ];
 
   state.placedStructures = [
-    { uid: 's1', structId: 'gartenhaus', x: -5.8, z: -4.2, rotation: 0 },
-    { uid: 's2', structId: 'haengematte', x: -1.2, z: -3.8, rotation: 0.35 },
-    { uid: 's3', structId: 'wildbienenhotel', x: -3.2, z: 3.8, rotation: 0.4 },
-    { uid: 's4', structId: 'totholzpyramide', x: 6.5, z: 4.5, rotation: 0.8 }
+    { uid: 's1', structId: 'gartenhaus', x: -5.8, z: -4.4, rotation: 0 },
+    { uid: 's2', structId: 'haengematte', x: -1.2, z: -3.9, rotation: 0.35 },
+    { uid: 's3', structId: 'komposttonne', x: 7.4, z: -5.2, rotation: 0.2 },
+    { uid: 's4', structId: 'wildbienenhotel', x: -3.2, z: 3.8, rotation: 0.4 },
+    { uid: 's5', structId: 'totholzpyramide', x: 6.5, z: 4.5, rotation: 0.8 }
   ];
 
   state.placedFences = [
@@ -793,29 +1075,27 @@ function loadDemoGarden() {
     { uid: 'p2', plantId: 'sorbus_aucuparia', nurseryForm: 'hochstamm', height: 4.3, x: -3.4, z: -4.8, rotation: 1.1 },
     { uid: 'p3', plantId: 'crataegus_monogyna', nurseryForm: 'strauch', height: 2.8, x: 6.8, z: 1.2, rotation: 0.5 },
     { uid: 'p4', plantId: 'frangula_alnus', nurseryForm: 'strauch', height: 2.3, x: 2.2, z: -4.6, rotation: 2.1 },
-    { uid: 'p5', plantId: 'taxus_baccata', nurseryForm: 'solitaer', height: 2.6, x: -7.2, z: -1.4, rotation: 0.2 },
+    { uid: 'p5', plantId: 'hedera_arborescens', nurseryForm: 'strauch', height: 1.4, x: -7.2, z: -1.4, rotation: 0.2 },
     { uid: 'p6', plantId: 'cornus_mas', nurseryForm: 'strauch', height: 2.2, x: -7.0, z: 2.2, rotation: 1.4 },
     { uid: 'p7', plantId: 'dipsacus_fullonum', nurseryForm: 'horst', height: 1.7, x: 2.6, z: 2.4, rotation: 0.4 },
     { uid: 'p8', plantId: 'echium_vulgare', nurseryForm: 'horst', height: 1.0, x: -1.6, z: 3.5, rotation: 0.8 },
     { uid: 'p9', plantId: 'salvia_pratensis', nurseryForm: 'horst', height: 0.8, x: -0.6, z: 3.1, rotation: 1.2 },
     { uid: 'p10', plantId: 'lythrum_salicaria', nurseryForm: 'horst', height: 1.3, x: 3.2, z: -0.6, rotation: 0.6 },
     { uid: 'p11', plantId: 'urtica_dioica', nurseryForm: 'horst', height: 1.2, x: 7.2, z: 3.4, rotation: 0.1 },
-    { uid: 'p12', plantId: 'centaurea_jacea', nurseryForm: 'horst', height: 0.85, x: 1.2, z: 0.8, rotation: 1.9 }
+    { uid: 'p12', plantId: 'lavandula_angustifolia', nurseryForm: 'horst', height: 0.6, x: -4.2, z: -1.2, rotation: 0.5 }
   ];
 
+  rebuildPlotGeometry();
   rebuildAllMeshes();
 }
 
 document.getElementById('btn-preset').addEventListener('click', loadDemoGarden);
 
-// Resize & Render Loop
 function onResize() {
   const wrap = canvas.parentElement;
-  const w = wrap.clientWidth;
-  const h = wrap.clientHeight;
-  camera.aspect = w / h;
+  camera.aspect = wrap.clientWidth / wrap.clientHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(w, h, false);
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight, false);
 }
 window.addEventListener('resize', onResize);
 
@@ -825,20 +1105,19 @@ function animate() {
   requestAnimationFrame(animate);
   const t = clock.getElapsedTime();
 
-  // Animate fauna organically
   activeFaunaAgents.forEach(agent => {
     const a = t * agent.speed + agent.phase;
-    if (agent.type === 'hedgehog') {
+    if (agent.type === 'hedgehog' || agent.type === 'lizard') {
       agent.mesh.position.x = agent.anchor.x + Math.cos(a * 0.6) * agent.radius;
       agent.mesh.position.z = agent.anchor.z + Math.sin(a * 0.6) * agent.radius;
       agent.mesh.rotation.y = Math.atan2(Math.cos(a * 0.6), -Math.sin(a * 0.6));
     } else {
       agent.mesh.position.x = agent.anchor.x + Math.cos(a) * agent.radius;
       agent.mesh.position.z = agent.anchor.z + Math.sin(a * 1.3) * (agent.radius * 0.75);
-      agent.mesh.position.y = Math.max(0.45, agent.anchor.y + 0.35 + Math.sin(a * 3.1) * 0.18);
+      agent.mesh.position.y = Math.max(0.5, agent.anchor.y + 0.35 + Math.sin(a * 3.1) * 0.18);
       agent.mesh.rotation.y = Math.atan2(-Math.sin(a), Math.cos(a * 1.3) * 1.3);
 
-      const flap = Math.sin(t * (agent.type === 'bee' ? 36 : 16) + agent.phase) * 0.65;
+      const flap = Math.sin(t * (agent.type === 'bee' || agent.type === 'bumblebee' ? 36 : 16) + agent.phase) * 0.65;
       const wL = agent.mesh.getObjectByName('wingL');
       const wR = agent.mesh.getObjectByName('wingR');
       if (wL && wR) {
@@ -851,9 +1130,9 @@ function animate() {
   controls.update();
   renderer.render(scene, camera);
 
-  // Update 2D Minimap with live camera position & field-of-view cone
   minimap.render({
-    season: state.season,
+    seasonObj: currentSeason(),
+    plotPoints: state.plotPoints,
     zones: state.placedZones.map(z => {
       const d = GROUND_ZONES.find(x => x.id === z.zoneId);
       return { ...z, color: d ? d.color : '#668844' };
@@ -868,7 +1147,7 @@ function animate() {
     }),
     plants: state.placedPlants.map(p => {
       const d = PLANTS.find(x => x.id === p.plantId);
-      return { ...p, foliageColor: d ? d.foliageSummer : '#4d7a38' };
+      return { ...p, foliageColor: d ? d.foliageSummer : '#4d7a38', origin: d ? d.origin : 'heimisch' };
     }),
     animals: activeFaunaAgents.map(a => ({ x: a.mesh.position.x, z: a.mesh.position.z })),
     camera,
@@ -879,6 +1158,7 @@ function animate() {
 
 // Boot
 onResize();
+applySeasonAtmosphere();
 updateNurseryConfigurator();
 renderPlantCatalog();
 renderFenceCatalog();
