@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Naturgarten-Planer 3D – Mitteleuropa & Ökologie</title>
+  <link rel="stylesheet" href="./src/styles/main.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <!-- Top Header & Season / Ground Controls -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">🌿</div>
+        <div>
+          <h1>Naturgarten-Planer 3D</h1>
+          <span class="subtitle">Mitteleuropäische Leitarten · Baumschulformen · Ökologische Vernetzung</span>
+        </div>
+      </div>
+
+      <div class="season-switcher" role="group" aria-label="Jahreszeit wählen">
+        <button class="season-btn" data-season="spring">🌸 Frühling</button>
+        <button class="season-btn active" data-season="summer">☀️ Sommer</button>
+        <button class="season-btn" data-season="autumn">🍂 Herbst</button>
+        <button class="season-btn" data-season="winter">❄️ Winter</button>
+      </div>
+
+      <div class="actions">
+        <button id="btn-preset" class="btn-secondary" title="Beispielgarten laden">🏡 Demo-Garten</button>
+        <button id="btn-export" class="btn-secondary" title="Garten als JSON speichern">💾 Export</button>
+        <label class="btn-secondary file-label" title="JSON-Garten laden">
+          📂 Import <input type="file" id="input-import" accept=".json" hidden />
+        </label>
+        <button id="btn-clear" class="btn-danger" title="Alles leeren">🗑️ Leeren</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Left Sidebar: Library & Tools -->
+      <aside class="sidebar">
+        <nav class="tabs">
+          <button class="tab-btn active" data-tab="plants">🌳 Pflanzen (16)</button>
+          <button class="tab-btn" data-tab="fences">🪵 Zäune & Hecken</button>
+          <button class="tab-btn" data-tab="structures">🏡 Garten & Boden</button>
+          <button class="tab-btn" data-tab="ecology">🦋 Tierwelt (<span id="animal-count">0</span>)</button>
+        </nav>
+
+        <!-- Tool Mode Banner -->
+        <div class="tool-status" id="tool-status">
+          <span id="tool-status-text">Modus: Objekt platzieren (Klick in 3D-Szene)</span>
+          <button id="btn-select-mode" class="btn-mini">✋ Auswählen / Löschen</button>
+        </div>
+
+        <!-- TAB 1: PLANTS -->
+        <section class="tab-panel active" id="panel-plants">
+          <div class="filter-bar">
+            <select id="filter-category">
+              <option value="all">Alle Wuchstypen</option>
+              <option value="tree">Laub- & Nadelbäume</option>
+              <option value="shrub">Wildsträucher</option>
+              <option value="perennial">Wildstauden & Kräuter</option>
+              <option value="climber">Kletterpflanzen</option>
+            </select>
+            <select id="filter-light">
+              <option value="all">Alle Lichtlagen</option>
+              <option value="sonnig">Sonnig</option>
+              <option value="halbschattig">Halbschattig</option>
+              <option value="schattig">Schattig</option>
+            </select>
+          </div>
+
+          <!-- Nursery Form & Size Configurator -->
+          <div class="nursery-box" id="nursery-config">
+            <div class="nursery-header">
+              <strong id="selected-plant-name">Gewöhnlicher Weißdorn</strong>
+              <span class="latin" id="selected-plant-latin">Crataegus monogyna</span>
+            </div>
+            <p class="plant-desc" id="selected-plant-desc"></p>
+            <div class="nursery-controls">
+              <label>
+                Baumschul-Wuchsform:
+                <select id="nursery-form"></select>
+              </label>
+              <label>
+                Wuchshöhe / Stadium: <strong id="nursery-height-val">2.4 m</strong>
+                <input type="range" id="nursery-height" min="0.4" max="6.0" step="0.1" value="2.4" />
+              </label>
+              <label>
+                Ausrichtung (Drehung): <strong id="placement-rot-val">0°</strong>
+                <input type="range" id="placement-rot" min="0" max="345" step="15" value="0" />
+              </label>
+            </div>
+            <div class="eco-tags" id="selected-plant-eco"></div>
+          </div>
+
+          <div class="item-grid" id="plant-list"></div>
+        </section>
+
+        <!-- TAB 2: FENCES & HEDGES -->
+        <section class="tab-panel" id="panel-fences">
+          <p class="panel-hint">Wähle einen Zaun- oder Heckentyp und klicke nacheinander Start- und Endpunkte im Garten an (Rechtsklick oder ESC beendet die Linie).</p>
+          <div class="nursery-box">
+            <label>
+              Höhe des Elements: <strong id="fence-height-val">1.4 m</strong>
+              <input type="range" id="fence-height" min="0.5" max="2.5" step="0.1" value="1.4" />
+            </label>
+          </div>
+          <div class="item-grid" id="fence-list"></div>
+        </section>
+
+        <!-- TAB 3: STRUCTURES & GROUND ZONES -->
+        <section class="tab-panel" id="panel-structures">
+          <h3 class="subhead">Gartenhaus, Möbel & Kleinstrukturen</h3>
+          <div class="nursery-box">
+            <label>
+              Drehung vor Platzierung: <strong id="struct-rot-val">0°</strong>
+              <input type="range" id="struct-rot" min="0" max="345" step="15" value="0" />
+            </label>
+          </div>
+          <div class="item-grid" id="structure-list"></div>
+
+          <h3 class="subhead">Boden- & Lebensraumzonen (Pinsel)</h3>
+          <p class="panel-hint">Klicke und ziehe auf dem Grundstück, um Bodenbereiche anzulegen.</p>
+          <div class="zone-grid" id="zone-list"></div>
+        </section>
+
+        <!-- TAB 4: ECOLOGY & FAUNA -->
+        <section class="tab-panel" id="panel-ecology">
+          <div class="bio-card">
+            <div class="bio-score-ring">
+              <span id="bio-score">0</span>
+              <small>Öko-Punkte</small>
+            </div>
+            <div>
+              <strong id="bio-rank">Neuanlage</strong>
+              <p id="bio-summary">Platziere heimische Gehölze, Wildstauden und Kleinstrukturen, um Spezialisten anzulocken.</p>
+            </div>
+          </div>
+          <h3 class="subhead">Angelockte Tierarten & Wechselwirkungen</h3>
+          <div id="animal-list" class="animal-list"></div>
+        </section>
+      </aside>
+
+      <!-- Center 3D Viewport -->
+      <main class="viewport-wrap">
+        <canvas id="three-canvas"></canvas>
+
+        <!-- 2D Minimap Overlay (Top Right) -->
+        <div class="minimap-card">
+          <div class="minimap-header">
+            <span>🧭 2D-Grundriss & Blickfeld</span>
+            <span id="plot-size-label">18 × 14 m</span>
+          </div>
+          <canvas id="minimap-canvas" width="230" height="185"></canvas>
+          <div class="minimap-legend">
+            <span><i class="dot cam"></i> Standort & Sichtkegel</span>
+            <span><i class="dot fauna"></i> Wildtiere</span>
+          </div>
+        </div>
+
+        <!-- Bottom Hint & Selected Object Inspector -->
+        <div class="viewport-hud">
+          <div id="inspector-bar" class="inspector-bar hidden">
+            <span id="inspector-title">Ausgewählt: –</span>
+            <button id="btn-rotate-selected" class="btn-mini">↻ +30°</button>
+            <button id="btn-delete-selected" class="btn-danger-mini">🗑️ Entfernen</button>
+          </div>
+          <div class="controls-hint">
+            🖱️ Linksklick: Platzieren / Auswählen · Rechtsklick & Ziehen: Drehen · Mausrad: Zoomen · Shift + Ziehen: Verschieben · R: +45° drehen
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

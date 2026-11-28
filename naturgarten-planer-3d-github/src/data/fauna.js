@@ -1,0 +1,102 @@
+export const FAUNA = [
+  {
+    id: 'zitronenfalter',
+    name: 'Zitronenfalter',
+    latin: 'Gonepteryx rhamni',
+    type: 'butterfly',
+    wingColor: '#e8e038',
+    spotColor: '#d97b1e',
+    activeSeasons: ['spring', 'summer', 'autumn'],
+    requiredPlants: ['frangula_alnus', 'crataegus_monogyna', 'lonicera_periclymenum', 'cornus_mas'],
+    minMatches: 1,
+    reason: 'Angelockt durch Faulbaum (Raupenfutter) oder frühe Nektarblüher.'
+  },
+  {
+    id: 'tagpfauenauge',
+    name: 'Tagpfauenauge',
+    latin: 'Aglais io',
+    type: 'butterfly',
+    wingColor: '#9e2a22',
+    spotColor: '#3b66c4',
+    activeSeasons: ['spring', 'summer', 'autumn'],
+    requiredPlants: ['urtica_dioica', 'echium_vulgare', 'centaurea_jacea', 'dipsacus_fullonum', 'salvia_pratensis'],
+    minMatches: 2,
+    reason: 'Nutzt Brennnesseln für Raupen und Disteln/Flockenblumen als Nektarbar.'
+  },
+  {
+    id: 'mauerbiene',
+    name: 'Rote Mauerbiene & Wildbienen',
+    latin: 'Osmia bicornis / Hoplitis',
+    type: 'bee',
+    wingColor: '#d97724',
+    spotColor: '#261e18',
+    activeSeasons: ['spring', 'summer', 'autumn'],
+    requiredPlants: ['echium_vulgare', 'cornus_mas', 'rosa_canina', 'salvia_pratensis', 'hedera_helix', 'lythrum_salicaria'],
+    minMatches: 1,
+    reason: 'Findet Pollen an Natternkopf, Kornelkirsche oder Efeu sowie Nistplätze.'
+  },
+  {
+    id: 'stieglitz',
+    name: 'Stieglitz (Distelfink)',
+    latin: 'Carduelis carduelis',
+    type: 'bird',
+    bodyColor: '#8c694a',
+    headColor: '#c92323',
+    wingStripe: '#f2cc30',
+    activeSeasons: ['spring', 'summer', 'autumn', 'winter'],
+    requiredPlants: ['dipsacus_fullonum', 'betula_pendula', 'centaurea_jacea', 'sorbus_aucuparia'],
+    minMatches: 1,
+    reason: 'Spezialisiert auf die Samenstände der Wilden Karde, Flockenblume und Birke.'
+  },
+  {
+    id: 'rotkehlchen',
+    name: 'Rotkehlchen',
+    latin: 'Erithacus rubecula',
+    type: 'bird',
+    bodyColor: '#695647',
+    headColor: '#d95b26',
+    wingStripe: '#cfc8be',
+    activeSeasons: ['spring', 'summer', 'autumn', 'winter'],
+    requiredPlants: ['crataegus_monogyna', 'sorbus_aucuparia', 'taxus_baccata', 'viburnum_opulus', 'hedera_helix'],
+    minMatches: 2,
+    reason: 'Nutzt dichte Hecken (Weißdorn, Eibe) als Deckung und frisst Beeren & Bodeninsekten.'
+  },
+  {
+    id: 'igel',
+    name: 'Braunbrustigel',
+    latin: 'Erinaceus europaeus',
+    type: 'hedgehog',
+    bodyColor: '#59473a',
+    headColor: '#9c836e',
+    activeSeasons: ['spring', 'summer', 'autumn'],
+    requiredPlants: ['urtica_dioica', 'taxus_baccata', 'crataegus_monogyna'],
+    requiredTags: ['benjeshecke', 'totholzpyramide', 'wildstrauchhecke', 'staketenzaun'],
+    minMatches: 1,
+    reason: 'Findet Unterschlupf in Benjeshecke, Laubhaufen oder unter dichten Wildsträuchern.'
+  },
+  {
+    id: 'libelle',
+    name: 'Blaugrüne Mosaikjungfer',
+    latin: 'Aeshna cyanea',
+    type: 'dragonfly',
+    wingColor: '#3699b8',
+    spotColor: '#63b846',
+    activeSeasons: ['summer', 'autumn'],
+    requiredPlants: ['lythrum_salicaria', 'viburnum_opulus'],
+    requiredTags: ['naturteich'],
+    minMatches: 1,
+    reason: 'Patrouilliert über dem Naturteich und nutzt Blutweiderich als Sitzwarte.'
+  },
+  {
+    id: 'schwebfliege',
+    name: 'Hainschwebfliege',
+    latin: 'Episyrphus balteatus',
+    type: 'bee',
+    wingColor: '#e6b830',
+    spotColor: '#1f1c18',
+    activeSeasons: ['spring', 'summer', 'autumn'],
+    requiredPlants: ['viburnum_opulus', 'echium_vulgare', 'lythrum_salicaria'],
+    minMatches: 1,
+    reason: 'Wichtiger Bestäuber und Blattlausjäger an offenen Dolden- und Lippenblüten.'
+  }
+];
