@@ -1,25 +1,14 @@
-# 🌿 Naturgarten-Planer 3D (Mitteleuropa)
+# 🌿 Naturgarten-Planer 3D (v2 – Phänologie & Artenvielfalt)
 
-Ein interaktiver 3D-Naturgartensimulator für Deutschland und Mitteleuropa – lauffähig direkt im Browser und vorbereitet für **GitHub Pages**.
+Interaktiver 3D-Naturgarten-Simulator für Mitteleuropa – direkt im Browser lauffähig über **GitHub Pages**.
 
-## ✨ Funktionen
-- **16 heimische Leitarten (inspiriert von NaturaDB-Kriterien):** Weißdorn, Faulbaum, Hängebirke, Eberesche, Eibe, Kornelkirsche, Hunds-Rose, Gewöhnlicher Schneeball, Wilde Karde, Natternkopf, Wiesensalbei, Brennnessel, Blutweiderich, Wiesen-Flockenblume, Efeu und Wald-Geißblatt.
-- **Baumschul-Wuchsformen & Größen:** Wahl zwischen *Hochstamm*, *Halbstamm*, *Mehrstämmiger Solitär*, *Wildstrauch*, *Kletterpflanze* oder *Stauden-Horst* inklusive stufenloser Wuchshöhe.
-- **7 Zaun-, Mauer- & Heckenarten:** Kastanien-Staketenzaun, Benjeshecke (Totholzwall), Naturstein-Trockenmauer, Weiden-Flechtzaun, Freiwachsende Wildstrauchhecke, Immergrüne Eibenhecke und offener Wildschutzzaun.
-- **Gartenhaus, Hängematte & Lebensraumzonen:** Blockbohlen-Gartenhaus mit Gründach, Lärchenholz-Hängematte, Sitzgruppe, Wildbienenhotel, Totholzhaufen, Kräuterspirale sowie Naturteich, Magerwiese und Sandarium.
-- **4 Jahreszeiten & Ökologische Tierwelt:** Automatische Anlockung und 3D-Animation von Zitronenfalter, Tagpfauenauge, Roter Mauerbiene, Stieglitz, Rotkehlchen, Igel, Blaugrüner Mosaikjungfer und Hainschwebfliege.
-- **2D-Vogelperspektive (Minimap):** Echtzeit-Anzeige von Kamerastandort, Blickwinkel-Sichtkegel und aktiven Wildtieren.
+## ✨ Neu in Version 2
+- **26 Pflanzenarten inkl. Herkunfts-Kennzeichnung:** 18 heimische Leitarten (inkl. **Strauch-Efeu** & Schwarzer Holunder), 5 typische Baumarkt-Zierpflanzen (Thuja, Flieder, Forsythie, Bauern-Hortensie, Lavendel) sowie 3 **invasive Arten** (Kirschlorbeer, Sommerflieder, Kanadische Goldrute) mit ökologischer Bewertung & Filter.
+- **10 phänologische Jahreszeiten:** Vom Vorfrühling (Hasel/Kornelkirsche) über Erst-/Vollfrühling, Früh-/Hoch-/Spätsommer und Früh-/Voll-/Spätherbst bis zum Winter – jeweils mit Zeigerpflanzen, Blütezeiten und Laubphasen.
+- **Bearbeitbarer Grundriss:** Eckpunkte direkt in 3D verschieben, neue Ecken über blaue (+) Punkte einfügen oder Grundform-Vorlagen (Rechteck, L-Form, Eckgrundstück) wählen.
+- **Objekte verschieben & Bodenzonen löschen:** Alle platzierten Pflanzen, Möbel, Strukturen und Bodenzonen lassen sich im Auswahlmodus per Drag-and-Drop verschieben; für Bodenzonen gibt es zusätzlich einen eigenen **Zonen-Radiergummi**.
+- **Komposttonne & detailliertere Böden/Tiere:** Thermokomposter bei den Kleinstrukturen, 3D-Vegetationsdetails auf Wiesen, Teichen & Kiesbeeten sowie 10 erkennbare Tierarten inkl. zuschaltbarer 3D-Namensschilder.
 
 ## 🚀 Auf GitHub Pages veröffentlichen
-1. Erstelle ein neues GitHub-Repository (z. B. `naturgarten-planer-3d`).
-2. Lade alle Dateien aus diesem Ordner in das Repository hoch (inkl. `.github/workflows/deploy.yml`).
-3. Gehe in GitHub unter **Settings → Pages → Build and deployment** und wähle bei *Source* **GitHub Actions** aus.
-4. Nach wenigen Sekunden ist der Simulator unter `https://<dein-name>.github.io/naturgarten-planer-3d/` live erreichbar.
-
-## 💻 Lokal starten
-Da ES-Module verwendet werden, starte einfach einen beliebigen lokalen Webserver im Projektordner:
-```bash
-npx serve .
-# oder mit Python:
-python3 -m http.server 8080
-```
+1. Lade alle Dateien aus dem entpackten Ordner ins Hauptverzeichnis deines GitHub-Repositories hoch.
+2. Gehe in GitHub unter **Settings → Pages → Build and deployment** auf **Deploy from a branch** (`main`, Ordner `/ (root)`) und klicke **Save**.
