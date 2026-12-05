@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Naturgarten-Planer 3D – Phänologie, Artenvielfalt & Grundriss</title>
+  <title>Naturgarten-Planer 3D – 42 Arten, Phänologie & Asset-Pipeline</title>
   <link rel="stylesheet" href="./src/styles/main.css" />
   <script type="importmap">
     {
@@ -16,20 +16,18 @@
 </head>
 <body>
   <div id="app">
-    <!-- Top Header & Phenological Season Bar -->
     <header class="topbar">
       <div class="brand">
         <div class="brand-badge">🌿</div>
         <div>
           <h1>Naturgarten-Planer 3D</h1>
-          <span class="subtitle">26 Arten · 10 Phänologische Jahreszeiten · Editierbarer Grundriss</span>
+          <span class="subtitle">42 Pflanzenarten · 14 Tierarten · 10 Phänologie-Phasen</span>
         </div>
       </div>
 
-      <!-- 10 Phenological Seasons Control -->
       <div class="phenology-bar">
         <div class="phenology-top">
-          <strong id="season-name">☀️ Hochsommer (Juli)</strong>
+          <strong id="season-name">☀️ Hochsommer (Juni–Juli)</strong>
           <span id="season-indicator" class="season-ind">Zeiger: Sommerlinde & Wilde Karde</span>
         </div>
         <div class="phenology-slider-row">
@@ -40,6 +38,10 @@
       </div>
 
       <div class="actions">
+        <label class="btn-secondary file-label" title="Eigene PNG-Illustrationen live testen (z. B. betula_pendula.png)">
+          🎨 Illus testen <input type="file" id="input-illustrations" accept="image/png,image/webp" multiple hidden />
+        </label>
+        <button id="btn-toggle-2d-assets" class="btn-secondary" title="Zwischen 3D-Modellen und PNG-Platzhaltern aus assets/ umschalten">🖼️ 2D-Assets: Aus</button>
         <button id="btn-plot-mode" class="btn-secondary" title="Grundriss-Ecken bearbeiten">📐 Grundriss</button>
         <button id="btn-preset" class="btn-secondary" title="Beispielgarten laden">🏡 Demo</button>
         <button id="btn-export" class="btn-secondary" title="Garten als JSON speichern">💾 Export</button>
@@ -50,18 +52,15 @@
       </div>
     </header>
 
-    <!-- Main Workspace -->
     <div class="workspace">
-      <!-- Left Sidebar -->
       <aside class="sidebar">
         <nav class="tabs">
-          <button class="tab-btn active" data-tab="plants">🌳 Pflanzen</button>
+          <button class="tab-btn active" data-tab="plants">🌳 Pflanzen (<span id="plant-total-count">42</span>)</button>
           <button class="tab-btn" data-tab="fences">🪵 Zäune</button>
           <button class="tab-btn" data-tab="structures">🏡 Garten</button>
           <button class="tab-btn" data-tab="ecology">🦋 Tiere (<span id="animal-count">0</span>)</button>
         </nav>
 
-        <!-- Tool Mode Banner -->
         <div class="tool-status" id="tool-status">
           <span id="tool-status-text">Modus: Pflanze platzieren</span>
           <button id="btn-select-mode" class="btn-mini">✋ Auswählen / Verschieben</button>
@@ -69,19 +68,20 @@
 
         <!-- TAB 1: PLANTS -->
         <section class="tab-panel active" id="panel-plants">
+          <input type="search" id="search-plant" class="search-input" placeholder="🔍 Art suchen (z. B. Schlehe, Holunder, Linde, Thuja...)" />
           <div class="filter-bar three-col">
             <select id="filter-origin" title="Herkunft filtern">
               <option value="all">Alle Herkünfte</option>
-              <option value="heimisch">🟢 Heimisch</option>
-              <option value="nicht-heimisch">🟡 Nicht heimisch</option>
-              <option value="invasiv">🔴 Invasiv</option>
+              <option value="heimisch">🟢 Heimisch (34)</option>
+              <option value="nicht-heimisch">🟡 Nicht heimisch (5)</option>
+              <option value="invasiv">🔴 Invasiv (3)</option>
             </select>
             <select id="filter-category" title="Wuchstyp filtern">
               <option value="all">Alle Typen</option>
-              <option value="tree">Bäume</option>
-              <option value="shrub">Sträucher</option>
-              <option value="perennial">Stauden</option>
-              <option value="climber">Kletterer</option>
+              <option value="tree">Bäume (9)</option>
+              <option value="shrub">Sträucher (11)</option>
+              <option value="perennial">Stauden (11)</option>
+              <option value="climber">Kletterer (3)</option>
             </select>
             <select id="filter-light" title="Lichtlage filtern">
               <option value="all">Alle Lagen</option>
@@ -91,12 +91,15 @@
             </select>
           </div>
 
-          <!-- Nursery Configurator -->
           <div class="nursery-box" id="nursery-config">
             <div class="nursery-header">
-              <div>
-                <strong id="selected-plant-name">Eingriffeliger Weißdorn</strong>
-                <span class="latin" id="selected-plant-latin">Crataegus monogyna</span>
+              <div class="nursery-title-row">
+                <img id="selected-plant-thumb" class="plant-thumb" src="./assets/plants/betula_pendula.png" alt="" onerror="this.style.display='none'" />
+                <div>
+                  <strong id="selected-plant-name">Hängebirke</strong>
+                  <span class="latin" id="selected-plant-latin">Betula pendula</span>
+                  <span class="asset-hint" id="selected-plant-asset-id">Asset: assets/plants/betula_pendula.png</span>
+                </div>
               </div>
               <span id="selected-plant-origin-badge" class="origin-badge origin-heimisch">Heimisch</span>
             </div>
@@ -108,8 +111,8 @@
               </label>
               <div class="slider-pair">
                 <label>
-                  Höhe: <strong id="nursery-height-val">2.6 m</strong>
-                  <input type="range" id="nursery-height" min="0.4" max="6.0" step="0.1" value="2.6" />
+                  Höhe: <strong id="nursery-height-val">4.8 m</strong>
+                  <input type="range" id="nursery-height" min="0.4" max="8.5" step="0.1" value="4.8" />
                 </label>
                 <label>
                   Drehung: <strong id="placement-rot-val">0°</strong>
@@ -123,7 +126,7 @@
           <div class="item-grid" id="plant-list"></div>
         </section>
 
-        <!-- TAB 2: FENCES & HEDGES -->
+        <!-- TAB 2: FENCES -->
         <section class="tab-panel" id="panel-fences">
           <p class="panel-hint">Wähle einen Zaun- oder Heckentyp und klicke Start- und Endpunkte im Garten an (Rechtsklick oder ESC beendet die Linie).</p>
           <div class="nursery-box">
@@ -135,7 +138,7 @@
           <div class="item-grid" id="fence-list"></div>
         </section>
 
-        <!-- TAB 3: STRUCTURES, GROUND ZONES & PLOT EDITOR -->
+        <!-- TAB 3: STRUCTURES & ZONES -->
         <section class="tab-panel" id="panel-structures">
           <h3 class="subhead">Gartenhaus, Möbel, Kompost & Kleinstrukturen</h3>
           <div class="nursery-box">
@@ -150,7 +153,7 @@
             <h3 class="subhead">Boden- & Lebensraumzonen</h3>
             <button id="btn-zone-eraser" class="btn-danger-mini">🧹 Zonen-Radiergummi</button>
           </div>
-          <p class="panel-hint">Klicke/ziehe zum Malen. Zum Löschen den Radiergummi nutzen oder im Auswahlmodus anklicken.</p>
+          <p class="panel-hint">Klicke/ziehe zum Malen. Zum Löschen Radiergummi nutzen oder im Auswahlmodus anklicken.</p>
           <div class="nursery-box">
             <label>
               Pinsel-Radius: <strong id="zone-radius-val">1.8 m</strong>
@@ -189,17 +192,14 @@
         </section>
       </aside>
 
-      <!-- Center 3D Viewport -->
       <main class="viewport-wrap">
         <canvas id="three-canvas"></canvas>
 
-        <!-- Plot Editor Floating Bar -->
         <div id="plot-editor-bar" class="floating-banner hidden">
           <span>📐 <strong>Grundriss-Modus:</strong> Ziehe gelbe Eckpfosten · Klicke blaue (+) Punkte für neue Ecken · Rechtsklick auf Ecke entfernt sie</span>
           <button id="btn-plot-done" class="btn-accent-mini">✓ Fertig</button>
         </div>
 
-        <!-- 2D Minimap Overlay (Top Right) -->
         <div class="minimap-card">
           <div class="minimap-header">
             <span>🧭 2D-Grundriss & Blickfeld</span>
@@ -212,7 +212,6 @@
           </div>
         </div>
 
-        <!-- Bottom HUD & Inspector -->
         <div class="viewport-hud">
           <div id="inspector-bar" class="inspector-bar hidden">
             <span id="inspector-title">Ausgewählt: –</span>

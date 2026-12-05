@@ -698,3 +698,32 @@ input[type="range"] {
   border: 1px solid rgba(255, 255, 255, 0.22);
   flex-shrink: 0;
 }
+
+.search-input {
+  width: 100%;
+  background: var(--bg-dark);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 9px;
+  font-size: 12px;
+  margin-bottom: 7px;
+}
+.search-input:focus { outline: none; border-color: var(--accent); }
+.nursery-title-row { display: flex; align-items: center; gap: 9px; }
+.plant-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: rgba(16, 25, 21, 0.7);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.asset-hint {
+  display: block;
+  font-size: 10px;
+  font-family: monospace;
+  color: #8ab49e;
+  margin-top: 2px;
+}

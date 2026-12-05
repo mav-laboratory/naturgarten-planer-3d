@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { PHENOLOGICAL_SEASONS } from './data/seasons.js';
-import { PLANTS } from './data/plants.js';
+let PLANTS = [];
 import { FENCES } from './data/fences.js';
 import { STRUCTURES, GROUND_ZONES } from './data/structures.js';
-import { FAUNA } from './data/fauna.js';
+let FAUNA = [];
+import { assets } from './engine/assetLoader.js';
 import { createPainterlyGrassTexture } from './engine/textures.js';
 import { buildPlantMesh, buildZoneMesh, buildFenceSegmentMesh, buildStructureMesh, buildAnimalMesh } from './engine/builders.js';
 import { MinimapController } from './engine/minimap.js';
@@ -30,9 +31,10 @@ const state = {
   toolMode: 'place', // 'place' | 'select' | 'zone' | 'erase-zone' | 'plot-edit'
   showFaunaLabels: true,
 
-  selectedPlantId: PLANTS[0].id,
-  nurseryForm: PLANTS[0].nurseryForms[0].id,
-  nurseryHeight: PLANTS[0].defaultHeight,
+  useFolderAssets: false,
+  selectedPlantId: '',
+  nurseryForm: '',
+  nurseryHeight: 2.5,
   placementRot: 0,
 
   selectedFenceId: FENCES[0].id,
@@ -247,7 +249,7 @@ function rebuildAllMeshes() {
   state.placedPlants.forEach(item => {
     const def = PLANTS.find(p => p.id === item.plantId);
     if (!def) return;
-    const mesh = buildPlantMesh(def, item.nurseryForm, item.height, sObj);
+    const mesh = buildPlantMesh(def, item.nurseryForm, item.height, sObj, state.useFolderAssets);
     mesh.position.set(item.x, 0, item.z);
     mesh.rotation.y = item.rotation;
     mesh.userData = { uid: item.uid, kind: 'plant', label: `${def.name} (${item.height.toFixed(1)} m)` };
@@ -385,7 +387,7 @@ function updateEcologyAndFauna() {
       for (let i = 0; i < spawnCount; i++) {
         const anchor = anchors[i % anchors.length];
         const mesh = buildAnimalMesh(f, state.showFaunaLabels && i === 0);
-        const isGround = f.type === 'hedgehog' || f.type === 'lizard';
+        const isGround = f.type === 'hedgehog' || f.type === 'lizard' || f.type === 'squirrel';
         const startY = isGround ? 0.015 : Math.max(0.45, anchor.y + 0.3);
         const startAngle = Math.random() * Math.PI * 2;
         const startDist = 0.4 + Math.random() * 0.9;
@@ -488,7 +490,7 @@ function updateHoverPreview(pt) {
 
   if (state.activeTab === 'plants') {
     const def = PLANTS.find(p => p.id === state.selectedPlantId);
-    const ghost = buildPlantMesh(def, state.nurseryForm, state.nurseryHeight, sObj);
+    const ghost = buildPlantMesh(def, state.nurseryForm, state.nurseryHeight, sObj, state.useFolderAssets);
     ghost.position.set(pt.x, 0, pt.z);
     ghost.rotation.y = THREE.MathUtils.degToRad(state.placementRot);
     ghost.traverse(c => {
@@ -799,6 +801,7 @@ function originLabel(origin) {
 }
 
 function renderPlantCatalog() {
+  const query = document.getElementById('search-plant').value.trim().toLowerCase();
   const origin = document.getElementById('filter-origin').value;
   const cat = document.getElementById('filter-category').value;
   const light = document.getElementById('filter-light').value;
@@ -809,6 +812,7 @@ function renderPlantCatalog() {
     if (origin !== 'all' && p.origin !== origin) return false;
     if (cat !== 'all' && p.category !== cat) return false;
     if (light !== 'all' && !p.light.includes(light)) return false;
+    if (query && !p.name.toLowerCase().includes(query) && !p.latin.toLowerCase().includes(query) && !p.ecoTags.join(' ').toLowerCase().includes(query)) return false;
     return true;
   }).forEach(p => {
     const card = document.createElement('div');
@@ -841,6 +845,9 @@ function updateNurseryConfigurator() {
   if (!p) return;
   document.getElementById('selected-plant-name').textContent = p.name;
   document.getElementById('selected-plant-latin').textContent = p.latin;
+  document.getElementById('selected-plant-asset-id').textContent = `Asset: assets/plants/${p.id}.png`;
+  const thumb = document.getElementById('selected-plant-thumb');
+  if (thumb) { thumb.style.display = 'block'; thumb.src = `./assets/plants/${p.id}.png`; }
   document.getElementById('selected-plant-desc').textContent = p.desc;
 
   const badge = document.getElementById('selected-plant-origin-badge');
@@ -1193,7 +1200,7 @@ function animate() {
           }
         }
       }
-    } else if (agent.type === 'lizard') {
+    } else if (agent.type === 'lizard' || agent.type === 'squirrel') {
       // Zauneidechse: quick darting sprints with S-tail wiggle, then motionless basking
       if (agent.pauseTimer > 0) {
         agent.pauseTimer -= dt;
@@ -1342,12 +1349,52 @@ function animate() {
   });
 }
 
-// Boot
-onResize();
-applySeasonAtmosphere();
-updateNurseryConfigurator();
-renderPlantCatalog();
-renderFenceCatalog();
-renderStructureAndZoneCatalog();
-loadDemoGarden();
-animate();
+document.getElementById('search-plant').addEventListener('input', renderPlantCatalog);
+
+assets.setOnAssetLoaded(() => {
+  rebuildPlotGeometry();
+  rebuildAllMeshes();
+});
+
+document.getElementById('input-illustrations').addEventListener('change', async e => {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  const names = [];
+  for (const file of files) {
+    names.push(await assets.registerUploadedFile(file));
+  }
+  alert(`Illustration(en) geladen: ${names.join(', ')}. Sie werden sofort in 3D angezeigt!`);
+});
+
+document.getElementById('btn-toggle-2d-assets').addEventListener('click', e => {
+  state.useFolderAssets = !state.useFolderAssets;
+  e.target.textContent = `🖼️ 2D-Assets: ${state.useFolderAssets ? 'Ein' : 'Aus'}`;
+  e.target.classList.toggle('active-btn', state.useFolderAssets);
+  rebuildPlotGeometry();
+  rebuildAllMeshes();
+});
+
+async function boot() {
+  const [pRes, fRes] = await Promise.all([
+    fetch('./src/data/plants.json'),
+    fetch('./src/data/fauna.json')
+  ]);
+  PLANTS = await pRes.json();
+  FAUNA = await fRes.json();
+
+  state.selectedPlantId = PLANTS[0].id;
+  state.nurseryForm = PLANTS[0].nurseryForms[0].id;
+  state.nurseryHeight = PLANTS[0].defaultHeight;
+  document.getElementById('plant-total-count').textContent = PLANTS.length;
+
+  onResize();
+  applySeasonAtmosphere();
+  updateNurseryConfigurator();
+  renderPlantCatalog();
+  renderFenceCatalog();
+  renderStructureAndZoneCatalog();
+  loadDemoGarden();
+  animate();
+}
+
+boot();

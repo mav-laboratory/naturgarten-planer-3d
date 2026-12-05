@@ -1,5 +1,29 @@
 import * as THREE from 'three';
 import { createFoliageTexture, createBarkTexture, createWoodTexture, createZoneTexture, createTextSprite } from './textures.js';
+import { assets } from './assetLoader.js';
+
+function buildCrossedCardPlant(tex, height, category) {
+  const group = new THREE.Group();
+  const aspect = tex.image && tex.image.height ? tex.image.width / tex.image.height : 0.85;
+  const w = height * aspect * (category === 'perennial' ? 1.15 : 0.95);
+  const geo = new THREE.PlaneGeometry(w, height);
+  const mat = new THREE.MeshStandardMaterial({
+    map: tex,
+    alphaTest: 0.35,
+    side: THREE.DoubleSide,
+    roughness: 0.78
+  });
+  const angles = category === 'perennial' ? [0, Math.PI / 3, (2 * Math.PI) / 3] : [0, Math.PI / 2];
+  angles.forEach(a => {
+    const plane = new THREE.Mesh(geo, mat);
+    plane.position.y = height * 0.5;
+    plane.rotation.y = a;
+    plane.castShadow = true;
+    plane.receiveShadow = true;
+    group.add(plane);
+  });
+  return group;
+}
 
 function getSeasonPalette(plant, seasonObj) {
   const months = seasonObj.months;
@@ -76,7 +100,11 @@ function createBranch(points, rBottom, rTop, barkMat) {
   return mesh;
 }
 
-export function buildPlantMesh(plant, nurseryForm, height, seasonObj) {
+export function buildPlantMesh(plant, nurseryForm, height, seasonObj, useFolderAssets = false) {
+  const customArt = assets.getCustomPlantCutout(plant.id, seasonObj.id, useFolderAssets);
+  if (customArt) {
+    return buildCrossedCardPlant(customArt, height, plant.category);
+  }
   const group = new THREE.Group();
   const { leafColor, leafScale, isBlooming, hasFruit, showLeaves } = getSeasonPalette(plant, seasonObj);
   const isBirch = plant.crownStyle === 'birch';
@@ -426,6 +454,23 @@ export function buildPlantMesh(plant, nurseryForm, height, seasonObj) {
             group.add(floret);
           }
         }
+      } else if (plant.crownStyle === 'umbel_perennial') {
+        const col = isDormant ? '#63513a' : isBlooming ? plant.bloomColor : null;
+        if (col) {
+          const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.06, 0.03, 7), new THREE.MeshStandardMaterial({ color: col, flatShading: true }));
+          disc.position.set(Math.cos(a) * rOff * 1.15, sh, Math.sin(a) * rOff * 1.15);
+          group.add(disc);
+        }
+      } else if (plant.crownStyle === 'bellflower' && isBlooming) {
+        const bell = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.09, 7, 1, true), new THREE.MeshStandardMaterial({ color: plant.bloomColor, side: THREE.DoubleSide }));
+        bell.position.set(Math.cos(a) * rOff * 1.2, sh, Math.sin(a) * rOff * 1.2);
+        bell.rotation.z = 0.45;
+        group.add(bell);
+      } else if (plant.crownStyle === 'goldenrod' && isBlooming) {
+        const plume = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.26, 6), new THREE.MeshStandardMaterial({ color: plant.bloomColor, emissive: plant.bloomColor, emissiveIntensity: 0.15, flatShading: true }));
+        plume.position.set(Math.cos(a) * rOff * 1.15, sh, Math.sin(a) * rOff * 1.15);
+        plume.rotation.z = 0.25;
+        group.add(plume);
       } else if (plant.crownStyle === 'knapweed' && isBlooming) {
         const head = new THREE.Mesh(
           new THREE.DodecahedronGeometry(0.068, 1),
@@ -944,6 +989,24 @@ export function buildAnimalMesh(fauna, showLabel = true) {
     });
     group.add(legs);
 
+  } else if (fauna.type === 'squirrel') {
+    const furMat = new THREE.MeshStandardMaterial({ color: fauna.bodyColor, roughness: 0.85, flatShading: true });
+    const bellyMat = new THREE.MeshStandardMaterial({ color: '#f2e8dc', roughness: 0.85 });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 7), furMat);
+    body.scale.set(0.85, 1.05, 1.35);
+    body.position.y = 0.11;
+    group.add(body);
+    const belly = new THREE.Mesh(new THREE.SphereGeometry(0.068, 7, 6), bellyMat);
+    belly.position.set(0, 0.09, 0.03);
+    group.add(belly);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.056, 7, 7), furMat);
+    head.position.set(0, 0.185, 0.105);
+    group.add(head);
+    const tailCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.1, -0.085), new THREE.Vector3(0, 0.24, -0.155), new THREE.Vector3(0, 0.34, -0.055)
+    ]);
+    const tail = new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 10, 0.044, 6, false), furMat);
+    group.add(tail);
   } else if (fauna.type === 'hedgehog') {
     // Articulated Braunbrustigel: layered spiky carapace + face mask + ears + 4 walking paws
     const spineMat = new THREE.MeshStandardMaterial({ color: fauna.bodyColor, roughness: 0.95, flatShading: true });

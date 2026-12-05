@@ -1,0 +1,395 @@
+[
+  {
+    "id": "zitronenfalter",
+    "name": "Zitronenfalter",
+    "latin": "Gonepteryx rhamni",
+    "type": "butterfly",
+    "wingColor": "#ebe334",
+    "spotColor": "#d97b1e",
+    "activeMonths": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "requiredPlants": [
+      "frangula_alnus",
+      "crataegus_monogyna",
+      "lonicera_periclymenum",
+      "cornus_mas",
+      "origanum_vulgare"
+    ],
+    "minMatches": 1,
+    "reason": "Braucht Faulbaum als Raupenfutter und frühe Frühlingsblüher."
+  },
+  {
+    "id": "tagpfauenauge",
+    "name": "Tagpfauenauge",
+    "latin": "Aglais io",
+    "type": "butterfly",
+    "wingColor": "#9e2a22",
+    "spotColor": "#3b66c4",
+    "activeMonths": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "requiredPlants": [
+      "urtica_dioica",
+      "echium_vulgare",
+      "centaurea_jacea",
+      "dipsacus_fullonum",
+      "origanum_vulgare"
+    ],
+    "minMatches": 2,
+    "reason": "Nutzt Brennnesseln für Raupen und Dost/Karde/Flockenblume als Nektarbar."
+  },
+  {
+    "id": "segelfalter",
+    "name": "Segelfalter / Schwalbenschwanz",
+    "latin": "Iphiclides podalirius",
+    "type": "butterfly",
+    "wingColor": "#f5eeb8",
+    "spotColor": "#24211e",
+    "activeMonths": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "requiredPlants": [
+      "prunus_spinosa",
+      "crataegus_monogyna",
+      "origanum_vulgare",
+      "salvia_pratensis"
+    ],
+    "minMatches": 2,
+    "reason": "Seltener Edelfalter an Schlehenhecken und warmen Magersäumen."
+  },
+  {
+    "id": "mauerbiene",
+    "name": "Rote Mauerbiene",
+    "latin": "Osmia bicornis",
+    "type": "bee",
+    "wingColor": "#d97724",
+    "spotColor": "#261e18",
+    "activeMonths": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "requiredPlants": [
+      "salix_caprea",
+      "malus_sylvestris",
+      "prunus_avium",
+      "echium_vulgare",
+      "cornus_mas",
+      "hedera_arborescens"
+    ],
+    "requiredTags": [
+      "wildbienenhotel",
+      "kiesbeet"
+    ],
+    "minMatches": 1,
+    "reason": "Bestäubt Obstbäume, Weidenkätzchen, Natternkopf und Strauch-Efeu."
+  },
+  {
+    "id": "erdhummel",
+    "name": "Dunkle Erdhummel",
+    "latin": "Bombus terrestris",
+    "type": "bumblebee",
+    "wingColor": "#f0c420",
+    "spotColor": "#1a1816",
+    "activeMonths": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "requiredPlants": [
+      "salvia_pratensis",
+      "digitalis_purpurea",
+      "lavandula_angustifolia",
+      "echium_vulgare",
+      "lythrum_salicaria"
+    ],
+    "minMatches": 1,
+    "reason": "Bestäubt Wiesensalbei, Fingerhut, Lavendel und Blutweiderich."
+  },
+  {
+    "id": "scherenbiene",
+    "name": "Glockenblumen-Scherenbiene",
+    "latin": "Chelostoma rapunculi",
+    "type": "bee",
+    "wingColor": "#594c3e",
+    "spotColor": "#d4c3a3",
+    "activeMonths": [
+      6,
+      7,
+      8
+    ],
+    "requiredPlants": [
+      "campanula_rotundifolia",
+      "tanacetum_vulgare"
+    ],
+    "requiredTags": [
+      "wildbienenhotel",
+      "trockenmauer"
+    ],
+    "minMatches": 1,
+    "reason": "Spezialisierte Wildbiene, die in Glockenblumen schläft und Nektar sammelt."
+  },
+  {
+    "id": "stieglitz",
+    "name": "Stieglitz (Distelfink)",
+    "latin": "Carduelis carduelis",
+    "type": "bird",
+    "bodyColor": "#8c694a",
+    "headColor": "#c92323",
+    "wingStripe": "#f2cc30",
+    "activeMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "requiredPlants": [
+      "dipsacus_fullonum",
+      "betula_pendula",
+      "centaurea_jacea",
+      "sorbus_aucuparia"
+    ],
+    "minMatches": 1,
+    "reason": "Spezialisiert auf Samenstände der Wilden Karde, Flockenblume & Birke."
+  },
+  {
+    "id": "rotkehlchen",
+    "name": "Rotkehlchen",
+    "latin": "Erithacus rubecula",
+    "type": "bird",
+    "bodyColor": "#695647",
+    "headColor": "#d95b26",
+    "wingStripe": "#cfc8be",
+    "activeMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "requiredPlants": [
+      "crataegus_monogyna",
+      "sambucus_nigra",
+      "sorbus_aucuparia",
+      "taxus_baccata",
+      "viburnum_opulus"
+    ],
+    "requiredTags": [
+      "komposttonne",
+      "totholzpyramide"
+    ],
+    "minMatches": 2,
+    "reason": "Sucht Bodeninsekten an Kompost/Totholz und Deckung in heimischen Hecken."
+  },
+  {
+    "id": "blaumeise",
+    "name": "Blaumeise",
+    "latin": "Cyanistes caeruleus",
+    "type": "bird",
+    "bodyColor": "#e6c938",
+    "headColor": "#2c6ec4",
+    "wingStripe": "#4a8fe3",
+    "activeMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "requiredPlants": [
+      "betula_pendula",
+      "crataegus_monogyna",
+      "sambucus_nigra",
+      "sorbus_aucuparia",
+      "tilia_cordata"
+    ],
+    "minMatches": 2,
+    "reason": "Sucht Raupen in heimischen Laubbäumen (Birke, Linde, Weißdorn, Eberesche)."
+  },
+  {
+    "id": "neuntoeter",
+    "name": "Neuntöter",
+    "latin": "Lanius collurio",
+    "type": "bird",
+    "bodyColor": "#a8523b",
+    "headColor": "#8c99a6",
+    "wingStripe": "#1f1d1c",
+    "activeMonths": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "requiredPlants": [
+      "prunus_spinosa",
+      "crataegus_monogyna",
+      "rosa_canina"
+    ],
+    "minMatches": 2,
+    "reason": "Charaktervogel strukturreicher Dornenhecken (Schlehe, Weißdorn, Hundsrose)."
+  },
+  {
+    "id": "igel",
+    "name": "Braunbrustigel",
+    "latin": "Erinaceus europaeus",
+    "type": "hedgehog",
+    "bodyColor": "#59473a",
+    "headColor": "#9c836e",
+    "activeMonths": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "requiredPlants": [
+      "urtica_dioica",
+      "taxus_baccata",
+      "crataegus_monogyna"
+    ],
+    "requiredTags": [
+      "benjeshecke",
+      "totholzpyramide",
+      "komposttonne",
+      "wildstrauchhecke",
+      "staketenzaun"
+    ],
+    "minMatches": 1,
+    "reason": "Findet Unterschlupf und Insekten an Benjeshecke, Laubhaufen & Kompost."
+  },
+  {
+    "id": "eichhoernchen",
+    "name": "Europäisches Eichhörnchen",
+    "latin": "Sciurus vulgaris",
+    "type": "squirrel",
+    "bodyColor": "#a64424",
+    "headColor": "#c95a32",
+    "activeMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "requiredPlants": [
+      "corylus_avellana",
+      "taxus_baccata",
+      "betula_pendula",
+      "tilia_cordata"
+    ],
+    "minMatches": 2,
+    "reason": "Sammelt Haselnüsse und baut seinen Kobel in hohen Bäumen & Eiben."
+  },
+  {
+    "id": "libelle",
+    "name": "Blaugrüne Mosaikjungfer",
+    "latin": "Aeshna cyanea",
+    "type": "dragonfly",
+    "wingColor": "#2ea3c7",
+    "spotColor": "#63b846",
+    "activeMonths": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "requiredPlants": [
+      "lythrum_salicaria",
+      "viburnum_opulus"
+    ],
+    "requiredTags": [
+      "naturteich"
+    ],
+    "minMatches": 1,
+    "reason": "Patrouilliert über dem Naturteich und nutzt Blutweiderich als Sitzwarte."
+  },
+  {
+    "id": "zauneidechse",
+    "name": "Zauneidechse",
+    "latin": "Lacerta agilis",
+    "type": "lizard",
+    "bodyColor": "#52993e",
+    "headColor": "#7a6348",
+    "activeMonths": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "requiredPlants": [
+      "echium_vulgare",
+      "salvia_pratensis",
+      "origanum_vulgare"
+    ],
+    "requiredTags": [
+      "trockenmauer",
+      "kiesbeet",
+      "totholzpyramide",
+      "kraeuterspirale"
+    ],
+    "minMatches": 2,
+    "reason": "Sonnt sich auf Trockenmauern/Kiesbeeten und legt Eier im warmen Sandarium."
+  }
+]

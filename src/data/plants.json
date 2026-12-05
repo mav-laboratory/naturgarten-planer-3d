@@ -1,0 +1,1877 @@
+[
+  {
+    "id": "betula_pendula",
+    "name": "Hängebirke",
+    "latin": "Betula pendula",
+    "origin": "heimisch",
+    "category": "tree",
+    "light": [
+      "sonnig"
+    ],
+    "defaultHeight": 4.8,
+    "minHeight": 1.8,
+    "maxHeight": 8.5,
+    "nurseryForms": [
+      {
+        "id": "hochstamm",
+        "label": "Hochstamm (StU 10–12 cm)"
+      },
+      {
+        "id": "mehrstaemmig",
+        "label": "Mehrstämmiger Solitär"
+      }
+    ],
+    "bloomMonths": [
+      4
+    ],
+    "bloomColor": "#c9b85b",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#639946",
+    "foliageAutumn": "#f2c641",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "birch",
+    "barkColor": "#ece9e2",
+    "ecoScore": 17,
+    "ecoTags": [
+      "Weiße Rinde",
+      "Zeisig- & Stieglitz-Samen",
+      "100+ Insektenarten"
+    ],
+    "desc": "Malerische weiße Stammrinde mit hängenden Zweigen und lichtdurchlässiger Krone; goldgelber Vollherbst."
+  },
+  {
+    "id": "sorbus_aucuparia",
+    "name": "Eberesche / Vogelbeere",
+    "latin": "Sorbus aucuparia",
+    "origin": "heimisch",
+    "category": "tree",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 4.2,
+    "minHeight": 1.5,
+    "maxHeight": 7.5,
+    "nurseryForms": [
+      {
+        "id": "hochstamm",
+        "label": "Hochstamm (180 cm)"
+      },
+      {
+        "id": "halbstamm",
+        "label": "Halbstamm (120 cm)"
+      },
+      {
+        "id": "mehrstaemmig",
+        "label": "Mehrstämmig"
+      }
+    ],
+    "bloomMonths": [
+      5,
+      6
+    ],
+    "bloomColor": "#f7f5eb",
+    "fruitMonths": [
+      8,
+      9,
+      10
+    ],
+    "fruitColor": "#e84c22",
+    "foliageSummer": "#497a3a",
+    "foliageAutumn": "#d95b26",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "rowan",
+    "barkColor": "#6d655e",
+    "ecoScore": 18,
+    "ecoTags": [
+      "63 Vogelarten",
+      "Kleinkroniger Hausbaum",
+      "Spätsommer-Beeren"
+    ],
+    "desc": "Idealer Hausbaum für kleinere Naturgärten mit weißen Dolden und leuchtend orangeroten Beeren."
+  },
+  {
+    "id": "taxus_baccata",
+    "name": "Europäische Eibe",
+    "latin": "Taxus baccata",
+    "origin": "heimisch",
+    "category": "tree",
+    "light": [
+      "sonnig",
+      "halbschattig",
+      "schattig"
+    ],
+    "defaultHeight": 2.4,
+    "minHeight": 0.6,
+    "maxHeight": 5.5,
+    "nurseryForms": [
+      {
+        "id": "solitaer",
+        "label": "Solitär-Pyramide"
+      },
+      {
+        "id": "strauch",
+        "label": "Breitbuschige Heckenform"
+      }
+    ],
+    "bloomMonths": [
+      3
+    ],
+    "bloomColor": "#b5a642",
+    "fruitMonths": [
+      9,
+      10,
+      11
+    ],
+    "fruitColor": "#d62839",
+    "foliageSummer": "#1f4226",
+    "foliageAutumn": "#1f4226",
+    "evergreen": true,
+    "winterStanding": true,
+    "crownStyle": "yew",
+    "barkColor": "#59372a",
+    "ecoScore": 14,
+    "ecoTags": [
+      "Immergrünes Winterquartier",
+      "Heimische Alternative zu Thuja"
+    ],
+    "desc": "Heimisches Nadelgehölz: deutlich wertvoller als Thuja oder Kirschlorbeer, dichter Winterschutz für Vögel."
+  },
+  {
+    "id": "acer_campestre",
+    "name": "Feldahorn",
+    "latin": "Acer campestre",
+    "origin": "heimisch",
+    "category": "tree",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 3.8,
+    "minHeight": 1.2,
+    "maxHeight": 7.0,
+    "nurseryForms": [
+      {
+        "id": "hochstamm",
+        "label": "Hochstamm"
+      },
+      {
+        "id": "strauch",
+        "label": "Schnittverträglicher Großstrauch"
+      }
+    ],
+    "bloomMonths": [
+      5
+    ],
+    "bloomColor": "#b8cf55",
+    "fruitMonths": [
+      9,
+      10
+    ],
+    "fruitColor": "#c9a84c",
+    "foliageSummer": "#487a38",
+    "foliageAutumn": "#f0c93d",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "round_tree",
+    "barkColor": "#635547",
+    "ecoScore": 16,
+    "ecoTags": [
+      "Trockenheitsverträglich",
+      "Bienenweide",
+      "Goldgelbes Herbstlaub"
+    ],
+    "desc": "Kompakter heimischer Kleinbaum für Stadt- und Naturgärten mit gelbgrünen Blüten und Korkleisten."
+  },
+  {
+    "id": "malus_sylvestris",
+    "name": "Wildapfel / Holzapfel",
+    "latin": "Malus sylvestris",
+    "origin": "heimisch",
+    "category": "tree",
+    "light": [
+      "sonnig"
+    ],
+    "defaultHeight": 3.6,
+    "minHeight": 1.4,
+    "maxHeight": 6.5,
+    "nurseryForms": [
+      {
+        "id": "halbstamm",
+        "label": "Halbstamm (Streuobst-Form)"
+      },
+      {
+        "id": "hochstamm",
+        "label": "Hochstamm"
+      }
+    ],
+    "bloomMonths": [
+      4,
+      5
+    ],
+    "bloomColor": "#ffdbe6",
+    "fruitMonths": [
+      9,
+      10
+    ],
+    "fruitColor": "#d9b426",
+    "foliageSummer": "#4d7d3a",
+    "foliageAutumn": "#d4882a",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "round_tree",
+    "barkColor": "#5e4e41",
+    "ecoScore": 19,
+    "ecoTags": [
+      "Vollfrühlings-Blütenmeer",
+      "Wildbienen-Magnet",
+      "Seltenes Wildobst"
+    ],
+    "desc": "Weiß-rosa Blütenfülle im Vollfrühling für Mauerbienen und Hummeln; kleine gelbgrüne Wildäpfel im Herbst."
+  },
+  {
+    "id": "prunus_avium",
+    "name": "Vogel-Kirsche",
+    "latin": "Prunus avium",
+    "origin": "heimisch",
+    "category": "tree",
+    "light": [
+      "sonnig"
+    ],
+    "defaultHeight": 4.8,
+    "minHeight": 1.8,
+    "maxHeight": 8.5,
+    "nurseryForms": [
+      {
+        "id": "hochstamm",
+        "label": "Hochstamm"
+      },
+      {
+        "id": "halbstamm",
+        "label": "Halbstamm"
+      }
+    ],
+    "bloomMonths": [
+      4,
+      5
+    ],
+    "bloomColor": "#ffffff",
+    "fruitMonths": [
+      6,
+      7
+    ],
+    "fruitColor": "#9e1928",
+    "foliageSummer": "#4a7c38",
+    "foliageAutumn": "#d94e28",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "round_tree",
+    "barkColor": "#634136",
+    "ecoScore": 18,
+    "ecoTags": [
+      "Frühe Bienenweide",
+      "48 Vogelarten",
+      "Feuerrote Herbstfärbung"
+    ],
+    "desc": "Schneeweiße Frühlingsblüte, Kirschen im Hochsommer für Vögel und leuchtend orangerote Herbstfärbung."
+  },
+  {
+    "id": "carpinus_betulus",
+    "name": "Hainbuche",
+    "latin": "Carpinus betulus",
+    "origin": "heimisch",
+    "category": "tree",
+    "light": [
+      "sonnig",
+      "halbschattig",
+      "schattig"
+    ],
+    "defaultHeight": 3.5,
+    "minHeight": 1.0,
+    "maxHeight": 7.5,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Hecken-/Strauchform"
+      },
+      {
+        "id": "hochstamm",
+        "label": "Hochstamm"
+      }
+    ],
+    "bloomMonths": [
+      4,
+      5
+    ],
+    "bloomColor": "#a8bd5b",
+    "fruitMonths": [
+      9,
+      10
+    ],
+    "fruitColor": "#9c8e54",
+    "foliageSummer": "#4d823b",
+    "foliageAutumn": "#d49b35",
+    "evergreen": false,
+    "winterStanding": true,
+    "crownStyle": "round_tree",
+    "barkColor": "#75736e",
+    "ecoScore": 15,
+    "ecoTags": [
+      "Hält braunes Laub im Winter",
+      "Vogelschutzgehölz",
+      "Kernbeißer-Nahrung"
+    ],
+    "desc": "Behält das trockene braune Laub oft bis zum Frühling und bietet Vögeln ganzjährigen Sichtschutz."
+  },
+  {
+    "id": "tilia_cordata",
+    "name": "Winterlinde",
+    "latin": "Tilia cordata",
+    "origin": "heimisch",
+    "category": "tree",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 5.2,
+    "minHeight": 2.0,
+    "maxHeight": 8.5,
+    "nurseryForms": [
+      {
+        "id": "hochstamm",
+        "label": "Hochstamm"
+      },
+      {
+        "id": "mehrstaemmig",
+        "label": "Mehrstämmig"
+      }
+    ],
+    "bloomMonths": [
+      6,
+      7
+    ],
+    "bloomColor": "#f2e694",
+    "fruitMonths": [
+      9,
+      10
+    ],
+    "fruitColor": "#8c7a56",
+    "foliageSummer": "#437535",
+    "foliageAutumn": "#e6b835",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "round_tree",
+    "barkColor": "#59534c",
+    "ecoScore": 18,
+    "ecoTags": [
+      "Hochsommer-Nektarbaum",
+      "Duftende Blüten",
+      "Herzförmige Blätter"
+    ],
+    "desc": "Summender Bienenbaum im Hochsommer mit herzförmigen Blättern und goldgelbem Herbstkleid."
+  },
+  {
+    "id": "salix_caprea",
+    "name": "Sal-Weide",
+    "latin": "Salix caprea",
+    "origin": "heimisch",
+    "category": "tree",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 3.4,
+    "minHeight": 1.2,
+    "maxHeight": 6.5,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Großstrauch"
+      },
+      {
+        "id": "hochstamm",
+        "label": "Hochstamm"
+      }
+    ],
+    "bloomMonths": [
+      3,
+      4
+    ],
+    "bloomColor": "#f7df4a",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#528246",
+    "foliageAutumn": "#c9b042",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "round_tree",
+    "barkColor": "#665d52",
+    "ecoScore": 20,
+    "ecoTags": [
+      "Überlebenswichtige Weidenkätzchen",
+      "Weiden-Sandbiene",
+      "Erstfrühlings-Magnet"
+    ],
+    "desc": "Eines der wichtigsten Gehölze überhaupt: liefert im Erstfrühling ersten Pollen für über 40 Wildbienenarten."
+  },
+  {
+    "id": "crataegus_monogyna",
+    "name": "Eingriffeliger Weißdorn",
+    "latin": "Crataegus monogyna",
+    "origin": "heimisch",
+    "category": "shrub",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 2.6,
+    "minHeight": 0.8,
+    "maxHeight": 5.5,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Strauch (mehrtriebig)"
+      },
+      {
+        "id": "hochstamm",
+        "label": "Hochstamm"
+      }
+    ],
+    "bloomMonths": [
+      5,
+      6
+    ],
+    "bloomColor": "#fffaf0",
+    "fruitMonths": [
+      9,
+      10,
+      11
+    ],
+    "fruitColor": "#c92a2a",
+    "foliageSummer": "#3b6b35",
+    "foliageAutumn": "#d97724",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "hawthorn",
+    "barkColor": "#5c4d42",
+    "ecoScore": 18,
+    "ecoTags": [
+      "Vogelschutz-Dornen",
+      "32 Falterraupen",
+      "Wildbienen-Tracht"
+    ],
+    "desc": "Heimisches Spitzengehölz: bedornte Zweige schützen Nester; weiße Maiblüten & rote Mehlbeeren."
+  },
+  {
+    "id": "prunus_spinosa",
+    "name": "Schlehe / Schwarzdorn",
+    "latin": "Prunus spinosa",
+    "origin": "heimisch",
+    "category": "shrub",
+    "light": [
+      "sonnig"
+    ],
+    "defaultHeight": 2.2,
+    "minHeight": 0.7,
+    "maxHeight": 3.8,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Dichter Dornenstrauch"
+      }
+    ],
+    "bloomMonths": [
+      3,
+      4
+    ],
+    "bloomColor": "#ffffff",
+    "fruitMonths": [
+      10,
+      11,
+      12
+    ],
+    "fruitColor": "#28385e",
+    "foliageSummer": "#3d6b34",
+    "foliageAutumn": "#c97b28",
+    "evergreen": false,
+    "winterStanding": true,
+    "crownStyle": "hawthorn",
+    "barkColor": "#332d29",
+    "ecoScore": 19,
+    "ecoTags": [
+      "Schneeweiße Blüte vor Laubaustrieb",
+      "Segelfalter-Wirtspflanze",
+      "Blaue Schlehen"
+    ],
+    "desc": "Blüht im Erstfrühling schneeweiß noch vor den Blättern; dichte Dornen bieten Neuntöter & Goldammer Schutz."
+  },
+  {
+    "id": "sambucus_nigra",
+    "name": "Schwarzer Holunder",
+    "latin": "Sambucus nigra",
+    "origin": "heimisch",
+    "category": "shrub",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 2.8,
+    "minHeight": 0.9,
+    "maxHeight": 5.5,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Wildstrauch"
+      },
+      {
+        "id": "halbstamm",
+        "label": "Halbstamm"
+      }
+    ],
+    "bloomMonths": [
+      5,
+      6
+    ],
+    "bloomColor": "#fff9db",
+    "fruitMonths": [
+      8,
+      9,
+      10
+    ],
+    "fruitColor": "#24172b",
+    "foliageSummer": "#417335",
+    "foliageAutumn": "#9ca844",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "elder",
+    "barkColor": "#6e6559",
+    "ecoScore": 17,
+    "ecoTags": [
+      "62 Vogelarten",
+      "Frühsommer-Zeiger",
+      "Markhaltige Niststängel"
+    ],
+    "desc": "Duftende Blütenteller im Frühsommer und tiefschwarze Beeren für Amsel, Rotkehlchen & Mönchsgrasmücke."
+  },
+  {
+    "id": "frangula_alnus",
+    "name": "Faulbaum",
+    "latin": "Frangula alnus",
+    "origin": "heimisch",
+    "category": "shrub",
+    "light": [
+      "sonnig",
+      "halbschattig",
+      "schattig"
+    ],
+    "defaultHeight": 2.2,
+    "minHeight": 0.7,
+    "maxHeight": 4.5,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Strauch (lockertriebig)"
+      }
+    ],
+    "bloomMonths": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "bloomColor": "#e9f2c9",
+    "fruitMonths": [
+      8,
+      9,
+      10
+    ],
+    "fruitColor": "#2b1d2e",
+    "foliageSummer": "#4d823e",
+    "foliageAutumn": "#e6b830",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "airy_shrub",
+    "barkColor": "#4e443c",
+    "ecoScore": 16,
+    "ecoTags": [
+      "Raupenfutter Zitronenfalter",
+      "Dauerblüher",
+      "Schattenverträglich"
+    ],
+    "desc": "Unverzichtbare Wirtspflanze für den Zitronenfalter; extrem lange nektarreiche Blütezeit."
+  },
+  {
+    "id": "cornus_mas",
+    "name": "Kornelkirsche",
+    "latin": "Cornus mas",
+    "origin": "heimisch",
+    "category": "shrub",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 2.3,
+    "minHeight": 0.8,
+    "maxHeight": 4.8,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Strauch (mehrtriebig)"
+      },
+      {
+        "id": "halbstamm",
+        "label": "Halbstamm"
+      }
+    ],
+    "bloomMonths": [
+      2,
+      3,
+      4
+    ],
+    "bloomColor": "#f5d442",
+    "fruitMonths": [
+      8,
+      9
+    ],
+    "fruitColor": "#b81d24",
+    "foliageSummer": "#457537",
+    "foliageAutumn": "#c94a2c",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "cornel",
+    "barkColor": "#6b5748",
+    "ecoScore": 16,
+    "ecoTags": [
+      "Vorfrühlingsblüher",
+      "Heimische Alternative zur Forsythie",
+      "Wildbienen"
+    ],
+    "desc": "Blüht schon im Vorfrühling leuchtend gelb – die ökologisch wertvolle Alternative zur sterilen Forsythie!"
+  },
+  {
+    "id": "cornus_sanguinea",
+    "name": "Roter Hartriegel",
+    "latin": "Cornus sanguinea",
+    "origin": "heimisch",
+    "category": "shrub",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 2.3,
+    "minHeight": 0.8,
+    "maxHeight": 4.0,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Wildstrauch"
+      }
+    ],
+    "bloomMonths": [
+      5,
+      6
+    ],
+    "bloomColor": "#f7f6eb",
+    "fruitMonths": [
+      9,
+      10
+    ],
+    "fruitColor": "#1d1b26",
+    "foliageSummer": "#487839",
+    "foliageAutumn": "#b82538",
+    "evergreen": false,
+    "winterStanding": true,
+    "crownStyle": "cornel",
+    "barkColor": "#9e2b25",
+    "ecoScore": 15,
+    "ecoTags": [
+      "Blutrote Winterrinde",
+      "Weinrote Herbstfärbung",
+      "24 Vogelarten"
+    ],
+    "desc": "Leuchtet im Winter mit blutroten Zweigen im Schnee; im Herbst tief weinrotes Laub."
+  },
+  {
+    "id": "rosa_canina",
+    "name": "Hunds-Rose",
+    "latin": "Rosa canina",
+    "origin": "heimisch",
+    "category": "shrub",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 1.9,
+    "minHeight": 0.7,
+    "maxHeight": 3.2,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Wildstrauch (bogig)"
+      }
+    ],
+    "bloomMonths": [
+      6
+    ],
+    "bloomColor": "#f7c6d4",
+    "fruitMonths": [
+      9,
+      10,
+      11,
+      12,
+      1
+    ],
+    "fruitColor": "#c92323",
+    "foliageSummer": "#4c803c",
+    "foliageAutumn": "#d99b26",
+    "evergreen": false,
+    "winterStanding": true,
+    "crownStyle": "wildrose",
+    "barkColor": "#56693d",
+    "ecoScore": 16,
+    "ecoTags": [
+      "Offene Staubgefäße",
+      "Winter-Hagebutten",
+      "Nistgehölz"
+    ],
+    "desc": "Ungefüllte zartrosa Blüten für Käfer & Wildbienen, im Herbst & Winter leuchtende Hagebutten."
+  },
+  {
+    "id": "viburnum_opulus",
+    "name": "Gewöhnlicher Schneeball",
+    "latin": "Viburnum opulus",
+    "origin": "heimisch",
+    "category": "shrub",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 2.1,
+    "minHeight": 0.7,
+    "maxHeight": 3.8,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Strauch (verzweigt)"
+      }
+    ],
+    "bloomMonths": [
+      5,
+      6
+    ],
+    "bloomColor": "#ffffff",
+    "fruitMonths": [
+      9,
+      10,
+      11
+    ],
+    "fruitColor": "#d91e2a",
+    "foliageSummer": "#497d3b",
+    "foliageAutumn": "#b82535",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "viburnum",
+    "barkColor": "#695c50",
+    "ecoScore": 15,
+    "ecoTags": [
+      "Tellerblüten",
+      "Karminrote Herbstfärbung",
+      "Teichrand"
+    ],
+    "desc": "Auffällige weiße Schirmrispen, feuerrote Herbstblätter und glasig-rote Beeren."
+  },
+  {
+    "id": "ligustrum_vulgare",
+    "name": "Gewöhnlicher Liguster",
+    "latin": "Ligustrum vulgare",
+    "origin": "heimisch",
+    "category": "shrub",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 2.0,
+    "minHeight": 0.6,
+    "maxHeight": 3.5,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Hecken- & Wildstrauch"
+      }
+    ],
+    "bloomMonths": [
+      6,
+      7
+    ],
+    "bloomColor": "#fffef0",
+    "fruitMonths": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "fruitColor": "#1c1a24",
+    "foliageSummer": "#356633",
+    "foliageAutumn": "#59483b",
+    "evergreen": false,
+    "winterStanding": true,
+    "crownStyle": "airy_shrub",
+    "barkColor": "#665e54",
+    "ecoScore": 15,
+    "ecoTags": [
+      "Wintergrün",
+      "Ligusterschwärmer-Futter",
+      "Schnittverträgliche Hecke"
+    ],
+    "desc": "Heimische wintergrüne Heckenpflanze mit duftenden weißen Blütenrispen und schwarzen Winterbeeren."
+  },
+  {
+    "id": "corylus_avellana",
+    "name": "Gewöhnliche Hasel",
+    "latin": "Corylus avellana",
+    "origin": "heimisch",
+    "category": "shrub",
+    "light": [
+      "sonnig",
+      "halbschattig",
+      "schattig"
+    ],
+    "defaultHeight": 2.9,
+    "minHeight": 1.0,
+    "maxHeight": 5.0,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Mehrstämmiger Strauch"
+      }
+    ],
+    "bloomMonths": [
+      2,
+      3
+    ],
+    "bloomColor": "#e3cf54",
+    "fruitMonths": [
+      9,
+      10
+    ],
+    "fruitColor": "#8f6234",
+    "foliageSummer": "#4b7d39",
+    "foliageAutumn": "#dbb13b",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "airy_shrub",
+    "barkColor": "#6e5c4b",
+    "ecoScore": 16,
+    "ecoTags": [
+      "Vorfrühlings-Zeiger (Kätzchen)",
+      "Eichhörnchen & Kleiber",
+      "Nistgehölz"
+    ],
+    "desc": "Läutet mit gelben Staubkätzchen den Vorfrühling ein; im Herbst Haselnüsse für Eichhörnchen und Häher."
+  },
+  {
+    "id": "hedera_arborescens",
+    "name": "Strauch-Efeu (Altersform)",
+    "latin": "Hedera helix 'Arborescens'",
+    "origin": "heimisch",
+    "category": "shrub",
+    "light": [
+      "sonnig",
+      "halbschattig",
+      "schattig"
+    ],
+    "defaultHeight": 1.3,
+    "minHeight": 0.5,
+    "maxHeight": 2.0,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Aufrechter immergrüner Strauch"
+      }
+    ],
+    "bloomMonths": [
+      9,
+      10
+    ],
+    "bloomColor": "#d2de5b",
+    "fruitMonths": [
+      11,
+      12,
+      1,
+      2
+    ],
+    "fruitColor": "#1e1c2b",
+    "foliageSummer": "#234a28",
+    "foliageAutumn": "#234a28",
+    "evergreen": true,
+    "winterStanding": true,
+    "crownStyle": "bush_ivy",
+    "barkColor": "#54463b",
+    "ecoScore": 16,
+    "ecoTags": [
+      "Klettert NICHT",
+      "Spätherbst-Nektar (Sep/Okt)",
+      "Efeu-Seidenbiene"
+    ],
+    "desc": "Nicht kletternde, strauchige Altersform des Efeus! Blüht sofort im Früh-/Vollherbst für späte Bienen & Falter."
+  },
+  {
+    "id": "hedera_helix",
+    "name": "Kletter-Efeu",
+    "latin": "Hedera helix",
+    "origin": "heimisch",
+    "category": "climber",
+    "light": [
+      "sonnig",
+      "halbschattig",
+      "schattig"
+    ],
+    "defaultHeight": 2.4,
+    "minHeight": 0.8,
+    "maxHeight": 4.5,
+    "nurseryForms": [
+      {
+        "id": "kletter",
+        "label": "Kletterpflanze am Rankgerüst"
+      }
+    ],
+    "bloomMonths": [
+      9,
+      10
+    ],
+    "bloomColor": "#c9d665",
+    "fruitMonths": [
+      11,
+      12,
+      1
+    ],
+    "fruitColor": "#1f1d2b",
+    "foliageSummer": "#254d2b",
+    "foliageAutumn": "#254d2b",
+    "evergreen": true,
+    "winterStanding": true,
+    "crownStyle": "ivy",
+    "barkColor": "#54463b",
+    "ecoScore": 15,
+    "ecoTags": [
+      "Immergrüne Fassade",
+      "Spätherbst-Blüher",
+      "Vogelnistplatz"
+    ],
+    "desc": "Heimische immergrüne Kletterpflanze; bietet Zaunkönig & Rotkehlchen geschützte Nistplätze."
+  },
+  {
+    "id": "lonicera_periclymenum",
+    "name": "Wald-Geißblatt",
+    "latin": "Lonicera periclymenum",
+    "origin": "heimisch",
+    "category": "climber",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 2.4,
+    "minHeight": 1.0,
+    "maxHeight": 4.2,
+    "nurseryForms": [
+      {
+        "id": "kletter",
+        "label": "Schlingpflanze am Obelisken"
+      }
+    ],
+    "bloomMonths": [
+      6,
+      7,
+      8
+    ],
+    "bloomColor": "#f7e39c",
+    "fruitMonths": [
+      9,
+      10
+    ],
+    "fruitColor": "#c92a2a",
+    "foliageSummer": "#497d3e",
+    "foliageAutumn": "#c48f2b",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "honeysuckle",
+    "barkColor": "#6b5341",
+    "ecoScore": 15,
+    "ecoTags": [
+      "Abendduft für Nachtfalter",
+      "Kleiner Eisvogel",
+      "Vogelbeeren"
+    ],
+    "desc": "Heimische Schlingpflanze mit cremeweiß-rosa Röhrenblüten, die abends intensiv duften."
+  },
+  {
+    "id": "clematis_vitalba",
+    "name": "Gewöhnliche Waldrebe",
+    "latin": "Clematis vitalba",
+    "origin": "heimisch",
+    "category": "climber",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 2.8,
+    "minHeight": 1.0,
+    "maxHeight": 4.8,
+    "nurseryForms": [
+      {
+        "id": "kletter",
+        "label": "Kletterpflanze am Rankgerüst"
+      }
+    ],
+    "bloomMonths": [
+      7,
+      8,
+      9
+    ],
+    "bloomColor": "#f5f5e6",
+    "fruitMonths": [
+      10,
+      11,
+      12,
+      1
+    ],
+    "fruitColor": "#e3dfd5",
+    "foliageSummer": "#487a3b",
+    "foliageAutumn": "#b89b3d",
+    "evergreen": false,
+    "winterStanding": true,
+    "crownStyle": "honeysuckle",
+    "barkColor": "#756552",
+    "ecoScore": 14,
+    "ecoTags": [
+      "Silbrige Federschweif-Samen",
+      "Nistmaterial für Vögel",
+      "Spätsommer-Blüte"
+    ],
+    "desc": "Heimische Liane mit weißen Blüten im Spätsommer und auffälligen silbrig-fedrigen Fruchtständen bis in den Winter."
+  },
+  {
+    "id": "dipsacus_fullonum",
+    "name": "Wilde Karde",
+    "latin": "Dipsacus fullonum",
+    "origin": "heimisch",
+    "category": "perennial",
+    "light": [
+      "sonnig"
+    ],
+    "defaultHeight": 1.6,
+    "minHeight": 0.6,
+    "maxHeight": 2.1,
+    "nurseryForms": [
+      {
+        "id": "staude",
+        "label": "Topfstaude (P9)"
+      },
+      {
+        "id": "horst",
+        "label": "Kräftiger 3er-Horst"
+      }
+    ],
+    "bloomMonths": [
+      7,
+      8
+    ],
+    "bloomColor": "#c98be0",
+    "fruitMonths": [
+      9,
+      10,
+      11,
+      12,
+      1
+    ],
+    "fruitColor": "#6e5844",
+    "foliageSummer": "#528041",
+    "foliageAutumn": "#7d694b",
+    "evergreen": false,
+    "winterStanding": true,
+    "crownStyle": "teasel",
+    "barkColor": "#697848",
+    "ecoScore": 15,
+    "ecoTags": [
+      "Leitpflanze des Stieglitz",
+      "Architektonischer Wintersteher"
+    ],
+    "desc": "Markante stachelige Blütenwalzen mit lila Blütenring; im Winter überlebenswichtig für den Stieglitz."
+  },
+  {
+    "id": "echium_vulgare",
+    "name": "Gewöhnlicher Natternkopf",
+    "latin": "Echium vulgare",
+    "origin": "heimisch",
+    "category": "perennial",
+    "light": [
+      "sonnig"
+    ],
+    "defaultHeight": 0.95,
+    "minHeight": 0.4,
+    "maxHeight": 1.3,
+    "nurseryForms": [
+      {
+        "id": "staude",
+        "label": "Wildstaude (P9)"
+      },
+      {
+        "id": "horst",
+        "label": "Magerbeet-Gruppe"
+      }
+    ],
+    "bloomMonths": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "bloomColor": "#2563eb",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#5d7a54",
+    "foliageAutumn": "#7a7558",
+    "evergreen": false,
+    "winterStanding": true,
+    "crownStyle": "echium",
+    "barkColor": "#5c6e4e",
+    "ecoScore": 16,
+    "ecoTags": [
+      "42 Wildbienenarten",
+      "Natternkopf-Mauerbiene",
+      "Trockenbeet"
+    ],
+    "desc": "Leuchtend blaue Blütenkerzen – ein absoluter Magnet für spezialisierte Wildbienen und Falter."
+  },
+  {
+    "id": "salvia_pratensis",
+    "name": "Wiesensalbei",
+    "latin": "Salvia pratensis",
+    "origin": "heimisch",
+    "category": "perennial",
+    "light": [
+      "sonnig"
+    ],
+    "defaultHeight": 0.75,
+    "minHeight": 0.35,
+    "maxHeight": 1.0,
+    "nurseryForms": [
+      {
+        "id": "staude",
+        "label": "Wildstaude (P9)"
+      },
+      {
+        "id": "horst",
+        "label": "Blühstreifen-Tuff"
+      }
+    ],
+    "bloomMonths": [
+      5,
+      6,
+      7
+    ],
+    "bloomColor": "#4f3cc9",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#4c7542",
+    "foliageAutumn": "#6e734c",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "salvia",
+    "barkColor": "#4e6b43",
+    "ecoScore": 13,
+    "ecoTags": [
+      "Hummel-Bestäubungshebel",
+      "Trockenwiese"
+    ],
+    "desc": "Violettblaue Lippenblüten mit raffiniertem Schlagbaum-Mechanismus für Hummeln und Pelzbienen."
+  },
+  {
+    "id": "urtica_dioica",
+    "name": "Große Brennnessel",
+    "latin": "Urtica dioica",
+    "origin": "heimisch",
+    "category": "perennial",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 1.1,
+    "minHeight": 0.5,
+    "maxHeight": 1.6,
+    "nurseryForms": [
+      {
+        "id": "horst",
+        "label": "Sonnige Raupen-Insel (1 m²)"
+      }
+    ],
+    "bloomMonths": [
+      7,
+      8,
+      9
+    ],
+    "bloomColor": "#8aa36b",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#3c6e32",
+    "foliageAutumn": "#616e3d",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "nettle",
+    "barkColor": "#476638",
+    "ecoScore": 17,
+    "ecoTags": [
+      "Raupenfutter 50+ Falter",
+      "Tagpfauenauge & Admiral"
+    ],
+    "desc": "Die wichtigste Kinderstube für Raupen von Tagpfauenauge, Admiral und Kleinem Fuchs."
+  },
+  {
+    "id": "lythrum_salicaria",
+    "name": "Blutweiderich",
+    "latin": "Lythrum salicaria",
+    "origin": "heimisch",
+    "category": "perennial",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 1.25,
+    "minHeight": 0.5,
+    "maxHeight": 1.7,
+    "nurseryForms": [
+      {
+        "id": "staude",
+        "label": "Uferstaude (P9)"
+      },
+      {
+        "id": "horst",
+        "label": "Teichrand-Horst"
+      }
+    ],
+    "bloomMonths": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "bloomColor": "#d63384",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#497d3c",
+    "foliageAutumn": "#b84235",
+    "evergreen": false,
+    "winterStanding": true,
+    "crownStyle": "loosestrife",
+    "barkColor": "#546b42",
+    "ecoScore": 14,
+    "ecoTags": [
+      "Teichufer-Leitstaude",
+      "Sägehornbiene",
+      "Libellen-Warte"
+    ],
+    "desc": "Purpurrote Blütenähren am Teichufer; Wirtspflanze spezialisierter Wildbienen."
+  },
+  {
+    "id": "centaurea_jacea",
+    "name": "Wiesen-Flockenblume",
+    "latin": "Centaurea jacea",
+    "origin": "heimisch",
+    "category": "perennial",
+    "light": [
+      "sonnig"
+    ],
+    "defaultHeight": 0.75,
+    "minHeight": 0.35,
+    "maxHeight": 1.1,
+    "nurseryForms": [
+      {
+        "id": "staude",
+        "label": "Wildstaude (P9)"
+      },
+      {
+        "id": "horst",
+        "label": "Blumenwiesen-Horst"
+      }
+    ],
+    "bloomMonths": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bloomColor": "#c4459b",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#527d44",
+    "foliageAutumn": "#757050",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "knapweed",
+    "barkColor": "#566b47",
+    "ecoScore": 14,
+    "ecoTags": [
+      "40+ Wildbienenarten",
+      "Spätsommer-Tracht"
+    ],
+    "desc": "Robuste Wiesenstaude mit purpurrosa Körbchenblüten vom Frühsommer bis in den Vollherbst."
+  },
+  {
+    "id": "tanacetum_vulgare",
+    "name": "Rainfarn",
+    "latin": "Tanacetum vulgare",
+    "origin": "heimisch",
+    "category": "perennial",
+    "light": [
+      "sonnig"
+    ],
+    "defaultHeight": 1.15,
+    "minHeight": 0.5,
+    "maxHeight": 1.6,
+    "nurseryForms": [
+      {
+        "id": "staude",
+        "label": "Wildstaude"
+      },
+      {
+        "id": "horst",
+        "label": "Trockensaum-Horst"
+      }
+    ],
+    "bloomMonths": [
+      7,
+      8,
+      9
+    ],
+    "bloomColor": "#f5cc27",
+    "fruitMonths": [
+      10,
+      11,
+      12
+    ],
+    "fruitColor": "#63513a",
+    "foliageSummer": "#487538",
+    "foliageAutumn": "#7a6842",
+    "evergreen": false,
+    "winterStanding": true,
+    "crownStyle": "umbel_perennial",
+    "barkColor": "#596942",
+    "ecoScore": 15,
+    "ecoTags": [
+      "Rainfarn-Seidenbiene",
+      "Goldgelbe Knöpfchen",
+      "Wintersteher"
+    ],
+    "desc": "Leuchtend gelbe Blütenknöpfe im Hoch- und Spätsommer; wichtige Wirtspflanze für spezialisierte Wildbienen."
+  },
+  {
+    "id": "achillea_millefolium",
+    "name": "Gewöhnliche Schafgarbe",
+    "latin": "Achillea millefolium",
+    "origin": "heimisch",
+    "category": "perennial",
+    "light": [
+      "sonnig"
+    ],
+    "defaultHeight": 0.65,
+    "minHeight": 0.3,
+    "maxHeight": 0.95,
+    "nurseryForms": [
+      {
+        "id": "staude",
+        "label": "Wildstaude"
+      },
+      {
+        "id": "horst",
+        "label": "Magerwiesen-Tuff"
+      }
+    ],
+    "bloomMonths": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bloomColor": "#faf9f0",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#4d7d40",
+    "foliageAutumn": "#6e734e",
+    "evergreen": false,
+    "winterStanding": true,
+    "crownStyle": "umbel_perennial",
+    "barkColor": "#546b45",
+    "ecoScore": 14,
+    "ecoTags": [
+      "Schwebfliegen-Landeplatz",
+      "Trockenheitskünstler",
+      "Dauerblüher"
+    ],
+    "desc": "Flache weiße Blütenteller für Schwebfliegen, Käfer und kurzrüsselige Wildbienen."
+  },
+  {
+    "id": "origanum_vulgare",
+    "name": "Gewöhnlicher Dost (Wilder Majoran)",
+    "latin": "Origanum vulgare",
+    "origin": "heimisch",
+    "category": "perennial",
+    "light": [
+      "sonnig"
+    ],
+    "defaultHeight": 0.55,
+    "minHeight": 0.25,
+    "maxHeight": 0.8,
+    "nurseryForms": [
+      {
+        "id": "staude",
+        "label": "Duftstaude (P9)"
+      },
+      {
+        "id": "horst",
+        "label": "Kräuter-Polster"
+      }
+    ],
+    "bloomMonths": [
+      7,
+      8,
+      9
+    ],
+    "bloomColor": "#d973b8",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#4e7a44",
+    "foliageAutumn": "#6e6b4a",
+    "evergreen": false,
+    "winterStanding": true,
+    "crownStyle": "umbel_perennial",
+    "barkColor": "#5c5346",
+    "ecoScore": 15,
+    "ecoTags": [
+      "Schmetterlings-Magnet",
+      "Kräuterspirale",
+      "Würzkraut"
+    ],
+    "desc": "Aromatisches Wildkraut; im Hochsommer umschwärmt von Tagpfauenauge, Zitronenfalter und Hummeln."
+  },
+  {
+    "id": "campanula_rotundifolia",
+    "name": "Rundblättrige Glockenblume",
+    "latin": "Campanula rotundifolia",
+    "origin": "heimisch",
+    "category": "perennial",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 0.45,
+    "minHeight": 0.2,
+    "maxHeight": 0.7,
+    "nurseryForms": [
+      {
+        "id": "staude",
+        "label": "Wildstaude (P9)"
+      },
+      {
+        "id": "horst",
+        "label": "Trockenmauer-Tuff"
+      }
+    ],
+    "bloomMonths": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bloomColor": "#4c6ef5",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#548244",
+    "foliageAutumn": "#757852",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "bellflower",
+    "barkColor": "#566b48",
+    "ecoScore": 15,
+    "ecoTags": [
+      "Glockenblumen-Scherenbiene",
+      "Schlafplatz für Wildbienen"
+    ],
+    "desc": "Zarte blaue Glöckchen, in denen Wildbienen-Männchen nachts geschützt vor Regen schlafen."
+  },
+  {
+    "id": "digitalis_purpurea",
+    "name": "Roter Fingerhut",
+    "latin": "Digitalis purpurea",
+    "origin": "heimisch",
+    "category": "perennial",
+    "light": [
+      "halbschattig",
+      "schattig"
+    ],
+    "defaultHeight": 1.35,
+    "minHeight": 0.6,
+    "maxHeight": 1.8,
+    "nurseryForms": [
+      {
+        "id": "staude",
+        "label": "Waldsaum-Staude"
+      }
+    ],
+    "bloomMonths": [
+      6,
+      7,
+      8
+    ],
+    "bloomColor": "#d63384",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#48733d",
+    "foliageAutumn": "#666b47",
+    "evergreen": false,
+    "winterStanding": true,
+    "crownStyle": "loosestrife",
+    "barkColor": "#526642",
+    "ecoScore": 13,
+    "ecoTags": [
+      "Spezialist für Erdhummeln",
+      "Halbschatten-Leitstaude"
+    ],
+    "desc": "Hohe purpurrote Glockenkerzen für lichte Gehölzränder – maßgeschneidert für kräftige Hummeln."
+  },
+  {
+    "id": "thuja_occidentalis",
+    "name": "Lebensbaum (Thuja)",
+    "latin": "Thuja occidentalis",
+    "origin": "nicht-heimisch",
+    "category": "tree",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 2.5,
+    "minHeight": 0.8,
+    "maxHeight": 5.5,
+    "nurseryForms": [
+      {
+        "id": "solitaer",
+        "label": "Säulenform 'Smaragd'"
+      },
+      {
+        "id": "strauch",
+        "label": "Heckenpflanze"
+      }
+    ],
+    "bloomMonths": [],
+    "bloomColor": "#8fa354",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#2d5c30",
+    "foliageAutumn": "#355c32",
+    "evergreen": true,
+    "winterStanding": true,
+    "crownStyle": "thuja",
+    "barkColor": "#694732",
+    "ecoScore": 1,
+    "ecoTags": [
+      "⚠️ Kaum Insektenwert",
+      "Herkunft: Nordamerika",
+      "Besser: Eibe"
+    ],
+    "desc": "Typische Baumarkt-Konifere aus Nordamerika. Bietet kaum Nahrung für heimische Insekten."
+  },
+  {
+    "id": "syringa_vulgaris",
+    "name": "Gemeiner Flieder",
+    "latin": "Syringa vulgaris",
+    "origin": "nicht-heimisch",
+    "category": "shrub",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 2.6,
+    "minHeight": 1.0,
+    "maxHeight": 4.5,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Strauch (mehrtriebig)"
+      },
+      {
+        "id": "halbstamm",
+        "label": "Flieder-Stämmchen"
+      }
+    ],
+    "bloomMonths": [
+      5
+    ],
+    "bloomColor": "#a673d9",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#44753d",
+    "foliageAutumn": "#7d8242",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "lilac",
+    "barkColor": "#6e6257",
+    "ecoScore": 3,
+    "ecoTags": [
+      "Duftende Vollfrühlings-Rispen",
+      "Herkunft: Südosteuropa",
+      "Geringer Insektenwert"
+    ],
+    "desc": "Beliebter Zierstrauch mit duftenden lila Rispen im Mai, aber nur wenige heimische Insekten nutzen ihn."
+  },
+  {
+    "id": "forsythia_intermedia",
+    "name": "Forsythie (Goldglöckchen)",
+    "latin": "Forsythia × intermedia",
+    "origin": "nicht-heimisch",
+    "category": "shrub",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 2.0,
+    "minHeight": 0.7,
+    "maxHeight": 3.2,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Zierstrauch (Container)"
+      }
+    ],
+    "bloomMonths": [
+      3,
+      4
+    ],
+    "bloomColor": "#ffe029",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#52873d",
+    "foliageAutumn": "#a39836",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "forsythia",
+    "barkColor": "#7a6c4e",
+    "ecoScore": 0,
+    "ecoTags": [
+      "⚠️ Sterile Blüten (kein Nektar/Pollen)",
+      "Besser: Kornelkirsche"
+    ],
+    "desc": "Erstfrühlings-Zeiger aus Asien. Trotz knallgelber Blüte ökologisch wertlos, da weder Pollen noch Nektar entsteht."
+  },
+  {
+    "id": "hydrangea_macrophylla",
+    "name": "Bauern-Hortensie",
+    "latin": "Hydrangea macrophylla",
+    "origin": "nicht-heimisch",
+    "category": "shrub",
+    "light": [
+      "halbschattig",
+      "schattig"
+    ],
+    "defaultHeight": 1.2,
+    "minHeight": 0.5,
+    "maxHeight": 1.8,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Busch (Topfware)"
+      }
+    ],
+    "bloomMonths": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "bloomColor": "#79a8e8",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#3c7338",
+    "foliageAutumn": "#8c6b3b",
+    "evergreen": false,
+    "winterStanding": true,
+    "crownStyle": "hydrangea",
+    "barkColor": "#756654",
+    "ecoScore": 1,
+    "ecoTags": [
+      "⚠️ Gefüllte sterile Schaublüten",
+      "Hoher Wasserbedarf"
+    ],
+    "desc": "Große runde Blütenbälle im Sommer – bestehen fast nur aus sterilen Schaublättern ohne Nutzen für Bestäuber."
+  },
+  {
+    "id": "lavandula_angustifolia",
+    "name": "Echter Lavendel",
+    "latin": "Lavandula angustifolia",
+    "origin": "nicht-heimisch",
+    "category": "perennial",
+    "light": [
+      "sonnig"
+    ],
+    "defaultHeight": 0.55,
+    "minHeight": 0.3,
+    "maxHeight": 0.85,
+    "nurseryForms": [
+      {
+        "id": "staude",
+        "label": "Halbstrauch"
+      },
+      {
+        "id": "horst",
+        "label": "Duft-Polster"
+      }
+    ],
+    "bloomMonths": [
+      6,
+      7,
+      8
+    ],
+    "bloomColor": "#7c52d9",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#6f8a7b",
+    "foliageAutumn": "#647d6f",
+    "evergreen": true,
+    "winterStanding": true,
+    "crownStyle": "lavender",
+    "barkColor": "#695c4e",
+    "ecoScore": 8,
+    "ecoTags": [
+      "Herkunft: Mittelmeer",
+      "Gute Hummel-Nektarquelle",
+      "Trockenheitsfest"
+    ],
+    "desc": "Nicht heimisch, aber ökologisch sinnvoll als Ergänzung: sehr beliebt bei Hummeln, Honigbienen und Faltern."
+  },
+  {
+    "id": "prunus_laurocerasus",
+    "name": "Kirschlorbeer",
+    "latin": "Prunus laurocerasus",
+    "origin": "invasiv",
+    "category": "shrub",
+    "light": [
+      "sonnig",
+      "halbschattig",
+      "schattig"
+    ],
+    "defaultHeight": 2.2,
+    "minHeight": 0.7,
+    "maxHeight": 4.5,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Immergrüne Heckenware"
+      }
+    ],
+    "bloomMonths": [
+      5
+    ],
+    "bloomColor": "#f2f2e8",
+    "fruitMonths": [
+      8,
+      9
+    ],
+    "fruitColor": "#1f1c24",
+    "foliageSummer": "#1e5225",
+    "foliageAutumn": "#1e5225",
+    "evergreen": true,
+    "winterStanding": true,
+    "crownStyle": "laurel",
+    "barkColor": "#4f4338",
+    "ecoScore": -5,
+    "ecoTags": [
+      "🚨 Invasiver Neophyt",
+      "Ökologische Wüste",
+      "Giftig"
+    ],
+    "desc": "Häufig im Baumarkt, aber invasiv in Wäldern! Glänzende Blätter verrotten kaum, fast keine Tierarten nutzen ihn."
+  },
+  {
+    "id": "buddleja_davidii",
+    "name": "Sommerflieder (Schmetterlingsstrauch)",
+    "latin": "Buddleja davidii",
+    "origin": "invasiv",
+    "category": "shrub",
+    "light": [
+      "sonnig"
+    ],
+    "defaultHeight": 2.3,
+    "minHeight": 0.8,
+    "maxHeight": 3.8,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Zierstrauch (Baumarkt)"
+      }
+    ],
+    "bloomMonths": [
+      7,
+      8,
+      9
+    ],
+    "bloomColor": "#9b42c9",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#5c7a5c",
+    "foliageAutumn": "#757a54",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "buddleja",
+    "barkColor": "#6b6052",
+    "ecoScore": -2,
+    "ecoTags": [
+      "🚨 Invasiv (verdrängt Pionierflora)",
+      "Keine Raupenfutterpflanze!"
+    ],
+    "desc": "Lockt zwar adulte Falter an, ernährt aber keine Raupen und verbreitet sich invasiv auf Trockenstandorten."
+  },
+  {
+    "id": "solidago_canadensis",
+    "name": "Kanadische Goldrute",
+    "latin": "Solidago canadensis",
+    "origin": "invasiv",
+    "category": "perennial",
+    "light": [
+      "sonnig"
+    ],
+    "defaultHeight": 1.35,
+    "minHeight": 0.6,
+    "maxHeight": 1.9,
+    "nurseryForms": [
+      {
+        "id": "horst",
+        "label": "Wuchernder Bestand"
+      }
+    ],
+    "bloomMonths": [
+      8,
+      9,
+      10
+    ],
+    "bloomColor": "#f2c929",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#527d3b",
+    "foliageAutumn": "#7a7044",
+    "evergreen": false,
+    "winterStanding": true,
+    "crownStyle": "goldenrod",
+    "barkColor": "#5c6b42",
+    "ecoScore": -4,
+    "ecoTags": [
+      "🚨 Invasiv",
+      "Verdrängt heimische Wiesenflora"
+    ],
+    "desc": "Stark wuchernder Neophyt aus Nordamerika, der artenreiche heimische Wiesen verdrängt."
+  }
+]
