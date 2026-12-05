@@ -385,16 +385,44 @@ function updateEcologyAndFauna() {
       for (let i = 0; i < spawnCount; i++) {
         const anchor = anchors[i % anchors.length];
         const mesh = buildAnimalMesh(f, state.showFaunaLabels && i === 0);
-        const startY = f.type === 'hedgehog' || f.type === 'lizard' ? 0.03 : Math.max(0.5, anchor.y + 0.35);
-        mesh.position.set(anchor.x, startY, anchor.z);
+        const isGround = f.type === 'hedgehog' || f.type === 'lizard';
+        const startY = isGround ? 0.015 : Math.max(0.45, anchor.y + 0.3);
+        const startAngle = Math.random() * Math.PI * 2;
+        const startDist = 0.4 + Math.random() * 0.9;
+        const sx = anchor.x + Math.cos(startAngle) * startDist;
+        const sz = anchor.z + Math.sin(startAngle) * startDist;
+        mesh.position.set(sx, startY, sz);
         faunaGroup.add(mesh);
+
+        // Build multiple waypoints around matching plants/structures so movement looks purposeful
+        const waypoints = [
+          { x: sx, y: startY, z: sz },
+          ...anchors.map(a => ({
+            x: a.x + (Math.random() - 0.5) * 1.3,
+            y: isGround ? 0.015 : Math.max(0.45, a.y + 0.25 + Math.random() * 0.35),
+            z: a.z + (Math.random() - 0.5) * 1.3
+          })),
+          {
+            x: anchor.x + (Math.random() - 0.5) * 1.8,
+            y: startY,
+            z: anchor.z + (Math.random() - 0.5) * 1.8
+          }
+        ];
+
         activeFaunaAgents.push({
           mesh,
           type: f.type,
           anchor,
+          waypoints,
+          wpIndex: 1 % waypoints.length,
+          pauseTimer: Math.random() * 1.8,
+          gaitPhase: Math.random() * Math.PI * 2,
           phase: Math.random() * Math.PI * 2,
-          radius: 0.65 + Math.random() * 1.3,
-          speed: f.type === 'hedgehog' ? 0.4 : f.type === 'lizard' ? 0.65 : f.type === 'dragonfly' ? 1.8 : 1.2
+          baseSpeed:
+            f.type === 'hedgehog' ? 0.32 :
+            f.type === 'lizard' ? 0.78 :
+            f.type === 'bird' ? 1.15 :
+            f.type === 'dragonfly' ? 1.55 : 0.92
         });
       }
     }
@@ -403,7 +431,10 @@ function updateEcologyAndFauna() {
     card.className = `animal-card ${unlocked ? '' : 'locked'}`;
     card.innerHTML = `
       <div class="animal-card-header">
-        <span>${unlocked ? '✅' : '🔒'} ${f.name}</span>
+        <div class="animal-title-wrap">
+          <img class="fauna-thumb" src="./assets/fauna/${f.id}.png" alt="${f.name}" onerror="this.style.display='none'" />
+          <span>${unlocked ? '✅' : '🔒'} ${f.name}</span>
+        </div>
         <small><em>${f.latin}</em></small>
       </div>
       <p>${unlocked ? f.reason : (!seasonOk && totalMatches >= f.minMatches ? 'In dieser phänologischen Phase in Winterruhe / inaktiv.' : f.reason)}</p>
@@ -1103,26 +1134,181 @@ const clock = new THREE.Clock();
 
 function animate() {
   requestAnimationFrame(animate);
-  const t = clock.getElapsedTime();
+
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
 
   activeFaunaAgents.forEach(agent => {
-    const a = t * agent.speed + agent.phase;
-    if (agent.type === 'hedgehog' || agent.type === 'lizard') {
-      agent.mesh.position.x = agent.anchor.x + Math.cos(a * 0.6) * agent.radius;
-      agent.mesh.position.z = agent.anchor.z + Math.sin(a * 0.6) * agent.radius;
-      agent.mesh.rotation.y = Math.atan2(Math.cos(a * 0.6), -Math.sin(a * 0.6));
-    } else {
-      agent.mesh.position.x = agent.anchor.x + Math.cos(a) * agent.radius;
-      agent.mesh.position.z = agent.anchor.z + Math.sin(a * 1.3) * (agent.radius * 0.75);
-      agent.mesh.position.y = Math.max(0.5, agent.anchor.y + 0.35 + Math.sin(a * 3.1) * 0.18);
-      agent.mesh.rotation.y = Math.atan2(-Math.sin(a), Math.cos(a * 1.3) * 1.3);
+    const m = agent.mesh;
+    const target = agent.waypoints[agent.wpIndex];
 
-      const flap = Math.sin(t * (agent.type === 'bee' || agent.type === 'bumblebee' ? 36 : 16) + agent.phase) * 0.65;
-      const wL = agent.mesh.getObjectByName('wingL');
-      const wR = agent.mesh.getObjectByName('wingR');
-      if (wL && wR) {
-        wL.rotation.z = flap;
-        wR.rotation.z = -flap;
+    if (agent.type === 'hedgehog') {
+      // Braunbrustigel: trotts with alternating paws, then stops to sniff & forage in leaves
+      if (agent.pauseTimer > 0) {
+        agent.pauseTimer -= dt;
+        const head = m.getObjectByName('headGroup');
+        if (head) {
+          head.rotation.x = 0.22 + Math.sin(t * 9 + agent.phase) * 0.14;
+          head.rotation.y = Math.sin(t * 3.5 + agent.phase) * 0.25;
+        }
+        m.rotation.z = Math.sin(t * 5 + agent.phase) * 0.03;
+      } else {
+        const dx = target.x - m.position.x;
+        const dz = target.z - m.position.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist < 0.08) {
+          agent.wpIndex = (agent.wpIndex + 1) % agent.waypoints.length;
+          agent.pauseTimer = 1.4 + Math.random() * 2.4; // sniff pause
+        } else {
+          const desiredYaw = Math.atan2(dx, dz);
+          let diff = desiredYaw - m.rotation.y;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          m.rotation.y += diff * Math.min(1, dt * 4.5);
+
+          const step = Math.min(dist, agent.baseSpeed * dt);
+          m.position.x += Math.sin(m.rotation.y) * step;
+          m.position.z += Math.cos(m.rotation.y) * step;
+
+          agent.gaitPhase += dt * 13;
+          const swing = Math.sin(agent.gaitPhase) * 0.45;
+          const bob = Math.abs(Math.sin(agent.gaitPhase)) * 0.012;
+          m.position.y = 0.012 + bob;
+          m.rotation.z = Math.sin(agent.gaitPhase) * 0.055;
+
+          const legFL = m.getObjectByName('legFL');
+          const legFR = m.getObjectByName('legFR');
+          const legBL = m.getObjectByName('legBL');
+          const legBR = m.getObjectByName('legBR');
+          if (legFL && legFR && legBL && legBR) {
+            legFL.rotation.x = swing;
+            legBR.rotation.x = swing;
+            legFR.rotation.x = -swing;
+            legBL.rotation.x = -swing;
+          }
+          const head = m.getObjectByName('headGroup');
+          if (head) {
+            head.rotation.x = 0.06 + Math.sin(agent.gaitPhase * 0.5) * 0.06;
+            head.rotation.y = 0;
+          }
+        }
+      }
+    } else if (agent.type === 'lizard') {
+      // Zauneidechse: quick darting sprints with S-tail wiggle, then motionless basking
+      if (agent.pauseTimer > 0) {
+        agent.pauseTimer -= dt;
+        const tailBase = m.getObjectByName('tailBase');
+        if (tailBase) tailBase.rotation.y = Math.sin(t * 1.5 + agent.phase) * 0.08;
+      } else {
+        const dx = target.x - m.position.x;
+        const dz = target.z - m.position.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist < 0.08) {
+          agent.wpIndex = (agent.wpIndex + 1) % agent.waypoints.length;
+          agent.pauseTimer = 1.8 + Math.random() * 2.8; // basking pause
+        } else {
+          const desiredYaw = Math.atan2(dx, dz);
+          let diff = desiredYaw - m.rotation.y;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          m.rotation.y += diff * Math.min(1, dt * 8.0);
+
+          const step = Math.min(dist, agent.baseSpeed * dt);
+          m.position.x += Math.sin(m.rotation.y) * step;
+          m.position.z += Math.cos(m.rotation.y) * step;
+
+          agent.gaitPhase += dt * 24;
+          const wiggle = Math.sin(agent.gaitPhase) * 0.42;
+          const tailBase = m.getObjectByName('tailBase');
+          const tailTip = m.getObjectByName('tailTip');
+          if (tailBase) tailBase.rotation.y = wiggle;
+          if (tailTip) tailTip.rotation.y = -wiggle * 1.25;
+
+          const legFL = m.getObjectByName('legFL');
+          const legFR = m.getObjectByName('legFR');
+          const legBL = m.getObjectByName('legBL');
+          const legBR = m.getObjectByName('legBR');
+          if (legFL && legFR && legBL && legBR) {
+            legFL.rotation.y = wiggle * 1.1;
+            legBR.rotation.y = wiggle * 1.1;
+            legFR.rotation.y = -wiggle * 1.1;
+            legBL.rotation.y = -wiggle * 1.1;
+          }
+        }
+      }
+    } else if (agent.type === 'bird') {
+      // Songbirds: fly between shrubs/perches, then perch & look around
+      if (agent.pauseTimer > 0) {
+        agent.pauseTimer -= dt;
+        m.rotation.y += Math.sin(t * 2.6 + agent.phase) * dt * 1.4;
+        m.position.y = target.y + Math.abs(Math.sin(t * 5 + agent.phase)) * 0.025;
+        const wL = m.getObjectByName('wingL');
+        const wR = m.getObjectByName('wingR');
+        if (wL && wR) {
+          wL.rotation.z = -0.35;
+          wR.rotation.z = 0.35;
+        }
+      } else {
+        const dx = target.x - m.position.x;
+        const dy = target.y - m.position.y;
+        const dz = target.z - m.position.z;
+        const dist = Math.hypot(dx, dy, dz);
+        if (dist < 0.12) {
+          agent.wpIndex = (agent.wpIndex + 1) % agent.waypoints.length;
+          agent.pauseTimer = 1.6 + Math.random() * 2.4;
+        } else {
+          const desiredYaw = Math.atan2(dx, dz);
+          m.rotation.y = desiredYaw;
+          const step = Math.min(dist, agent.baseSpeed * dt);
+          m.position.x += (dx / dist) * step;
+          m.position.y += (dy / dist) * step + Math.sin(t * 10 + agent.phase) * 0.004;
+          m.position.z += (dz / dist) * step;
+
+          const flap = Math.sin(t * 20 + agent.phase) * 0.72;
+          const wL = m.getObjectByName('wingL');
+          const wR = m.getObjectByName('wingR');
+          if (wL && wR) {
+            wL.rotation.z = flap;
+            wR.rotation.z = -flap;
+          }
+        }
+      }
+    } else {
+      // Butterflies, Bees, Bumblebees & Dragonflies: flower-to-flower flight with brief nectar feeding pauses
+      if (agent.pauseTimer > 0) {
+        agent.pauseTimer -= dt;
+        const gentleFlap = Math.sin(t * (agent.type === 'butterfly' ? 5 : 28) + agent.phase) * 0.35;
+        const wL = m.getObjectByName('wingL');
+        const wR = m.getObjectByName('wingR');
+        if (wL && wR) {
+          wL.rotation.z = gentleFlap;
+          wR.rotation.z = -gentleFlap;
+        }
+      } else {
+        const dx = target.x - m.position.x;
+        const dy = target.y - m.position.y;
+        const dz = target.z - m.position.z;
+        const dist = Math.hypot(dx, dy, dz);
+        if (dist < 0.1) {
+          agent.wpIndex = (agent.wpIndex + 1) % agent.waypoints.length;
+          agent.pauseTimer = agent.type === 'dragonfly' ? 0.6 + Math.random() * 1.1 : 1.0 + Math.random() * 1.8;
+        } else {
+          m.rotation.y = Math.atan2(dx, dz);
+          const step = Math.min(dist, agent.baseSpeed * dt);
+          const flutter = agent.type === 'butterfly' ? Math.sin(t * 9 + agent.phase) * 0.008 : 0;
+          m.position.x += (dx / dist) * step + flutter;
+          m.position.y += (dy / dist) * step + Math.sin(t * 7 + agent.phase) * 0.006;
+          m.position.z += (dz / dist) * step - flutter;
+
+          const flapFreq = (agent.type === 'bee' || agent.type === 'bumblebee') ? 38 : agent.type === 'dragonfly' ? 30 : 15;
+          const flap = Math.sin(t * flapFreq + agent.phase) * 0.68;
+          const wL = m.getObjectByName('wingL');
+          const wR = m.getObjectByName('wingR');
+          if (wL && wR) {
+            wL.rotation.z = flap;
+            wR.rotation.z = -flap;
+          }
+        }
       }
     }
   });

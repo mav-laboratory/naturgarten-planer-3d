@@ -684,3 +684,17 @@ input[type="range"] {
   color: #d6e4dc;
   border: 1px solid rgba(255,255,255,0.1);
 }
+
+.animal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fauna-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  flex-shrink: 0;
+}
