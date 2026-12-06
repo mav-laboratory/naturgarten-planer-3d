@@ -44,11 +44,13 @@
       10
     ],
     "requiredPlants": [
+      "origanum_vulgare",
       "urtica_dioica",
+      "thymus_pulegioides",
+      "dipsacus_fullonum",
       "echium_vulgare",
       "centaurea_jacea",
-      "dipsacus_fullonum",
-      "origanum_vulgare"
+      "knautia_arvensis"
     ],
     "minMatches": 2,
     "reason": "Nutzt Brennnesseln für Raupen und Dost/Karde/Flockenblume als Nektarbar."
@@ -93,12 +95,15 @@
       10
     ],
     "requiredPlants": [
-      "salix_caprea",
-      "malus_sylvestris",
-      "prunus_avium",
-      "echium_vulgare",
+      "caltha_palustris",
       "cornus_mas",
-      "hedera_arborescens"
+      "malus_sylvestris",
+      "hedera_arborescens",
+      "echium_vulgare",
+      "leucanthemum_vulgare",
+      "amelanchier_ovalis",
+      "prunus_avium",
+      "salix_caprea"
     ],
     "requiredTags": [
       "wildbienenhotel",
@@ -125,10 +130,14 @@
       10
     ],
     "requiredPlants": [
-      "salvia_pratensis",
-      "digitalis_purpurea",
       "lavandula_angustifolia",
+      "salvia_pratensis",
+      "silene_dioica",
+      "thymus_pulegioides",
+      "hibiscus_syriacus",
       "echium_vulgare",
+      "digitalis_purpurea",
+      "knautia_arvensis",
       "lythrum_salicaria"
     ],
     "minMatches": 1,
@@ -211,11 +220,13 @@
       12
     ],
     "requiredPlants": [
-      "crataegus_monogyna",
+      "viburnum_opulus",
       "sambucus_nigra",
       "sorbus_aucuparia",
+      "rubus_fruticosus",
       "taxus_baccata",
-      "viburnum_opulus"
+      "euonymus_europaeus",
+      "crataegus_monogyna"
     ],
     "requiredTags": [
       "komposttonne",
@@ -247,11 +258,13 @@
       12
     ],
     "requiredPlants": [
-      "betula_pendula",
-      "crataegus_monogyna",
+      "tilia_cordata",
       "sambucus_nigra",
+      "betula_pendula",
       "sorbus_aucuparia",
-      "tilia_cordata"
+      "amelanchier_ovalis",
+      "quercus_robur",
+      "crataegus_monogyna"
     ],
     "minMatches": 2,
     "reason": "Sucht Raupen in heimischen Laubbäumen (Birke, Linde, Weißdorn, Eberesche)."
@@ -331,10 +344,11 @@
       12
     ],
     "requiredPlants": [
+      "tilia_cordata",
       "corylus_avellana",
-      "taxus_baccata",
       "betula_pendula",
-      "tilia_cordata"
+      "taxus_baccata",
+      "quercus_robur"
     ],
     "minMatches": 2,
     "reason": "Sammelt Haselnüsse und baut seinen Kobel in hohen Bäumen & Eiben."

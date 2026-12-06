@@ -1873,5 +1873,533 @@
       "Verdrängt heimische Wiesenflora"
     ],
     "desc": "Stark wuchernder Neophyt aus Nordamerika, der artenreiche heimische Wiesen verdrängt."
+  },
+  {
+    "id": "rhododendron_catawbiense",
+    "name": "Garten-Rhododendron",
+    "latin": "Rhododendron catawbiense",
+    "origin": "nicht-heimisch",
+    "category": "shrub",
+    "light": [
+      "halbschattig",
+      "schattig"
+    ],
+    "defaultHeight": 1.8,
+    "minHeight": 0.6,
+    "maxHeight": 3.5,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Immergrüner Solitär-Busch"
+      },
+      {
+        "id": "solitaer",
+        "label": "Kompakt-Kugel"
+      }
+    ],
+    "bloomMonths": [
+      5,
+      6
+    ],
+    "bloomColor": "#b83b8e",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#214d28",
+    "foliageAutumn": "#214d28",
+    "evergreen": true,
+    "winterStanding": true,
+    "crownStyle": "laurel",
+    "barkColor": "#59483b",
+    "ecoScore": 2,
+    "ecoTags": [
+      "⚠️ Braucht sauren Moorbeet-Boden",
+      "Herkunft: Nordamerika/Asien",
+      "Besser: Eibe oder Schneeball"
+    ],
+    "desc": "Immergrüner Moorbeet-Zierstrauch mit großen Trichterblüten im Vollfrühling; benötigt saures Substrat und bietet heimischen Spezialisten kaum Nahrung."
+  },
+  {
+    "id": "hibiscus_syriacus",
+    "name": "Garten-Hibiskus (Straucheibisch)",
+    "latin": "Hibiscus syriacus",
+    "origin": "nicht-heimisch",
+    "category": "shrub",
+    "light": [
+      "sonnig"
+    ],
+    "defaultHeight": 1.9,
+    "minHeight": 0.7,
+    "maxHeight": 3.0,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Aufrechter Zierstrauch"
+      },
+      {
+        "id": "halbstamm",
+        "label": "Hibiskus-Stämmchen"
+      }
+    ],
+    "bloomMonths": [
+      7,
+      8,
+      9
+    ],
+    "bloomColor": "#d966a8",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#487a3b",
+    "foliageAutumn": "#b89f3d",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "lilac",
+    "barkColor": "#6e655a",
+    "ecoScore": 3,
+    "ecoTags": [
+      "Spätsommer-Blüte",
+      "Herkunft: Ostasien",
+      "Ungefüllte Sorten nutzen Hummeln"
+    ],
+    "desc": "Spät austreibender Zierstrauch aus Asien mit exotischen Schalenblüten im Hoch- und Spätsommer; ungefüllte Sorten werden gelegentlich von Hummeln besucht."
+  },
+  {
+    "id": "buxus_sempervirens",
+    "name": "Gewöhnlicher Buchsbaum",
+    "latin": "Buxus sempervirens",
+    "origin": "nicht-heimisch",
+    "category": "shrub",
+    "light": [
+      "sonnig",
+      "halbschattig",
+      "schattig"
+    ],
+    "defaultHeight": 0.9,
+    "minHeight": 0.3,
+    "maxHeight": 2.2,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Hecken- & Einfassungspflanze"
+      },
+      {
+        "id": "solitaer",
+        "label": "Formkugel"
+      }
+    ],
+    "bloomMonths": [
+      3,
+      4
+    ],
+    "bloomColor": "#d9e07b",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#29542b",
+    "foliageAutumn": "#29542b",
+    "evergreen": true,
+    "winterStanding": true,
+    "crownStyle": "bush_ivy",
+    "barkColor": "#695d4e",
+    "ecoScore": 2,
+    "ecoTags": [
+      "⚠️ Buchsbaumzünsler-Gefahr",
+      "Besser: Heimischer Liguster oder Eibe"
+    ],
+    "desc": "Klassische Einfassungspflanze; oft stark durch den eingeschleppten Buchsbaumzünsler gefährdet – heimischer Liguster ist deutlich robuster."
+  },
+  {
+    "id": "quercus_robur",
+    "name": "Stiel-Eiche",
+    "latin": "Quercus robur",
+    "origin": "heimisch",
+    "category": "tree",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 5.6,
+    "minHeight": 2.0,
+    "maxHeight": 8.5,
+    "nurseryForms": [
+      {
+        "id": "hochstamm",
+        "label": "Hochstamm (Zukunftsbaum)"
+      },
+      {
+        "id": "mehrstaemmig",
+        "label": "Mehrstämmiges Gehölz"
+      }
+    ],
+    "bloomMonths": [
+      5
+    ],
+    "bloomColor": "#b8c95b",
+    "fruitMonths": [
+      9,
+      10
+    ],
+    "fruitColor": "#7a542e",
+    "foliageSummer": "#3d6e34",
+    "foliageAutumn": "#c4842b",
+    "evergreen": false,
+    "winterStanding": true,
+    "crownStyle": "round_tree",
+    "barkColor": "#54473d",
+    "ecoScore": 22,
+    "ecoTags": [
+      "Ökologischer Spitzenreiter (400+ Insektenarten)",
+      "Eichelhäher & Eichhörnchen",
+      "Jahrhundertbaum"
+    ],
+    "desc": "Kein anderer Baum in Mitteleuropa ernährt so viele Schmetterlingsraupen, Käfer, Vögel und Säugetiere wie die heimische Eiche."
+  },
+  {
+    "id": "amelanchier_ovalis",
+    "name": "Gewöhnliche Felsenbirne",
+    "latin": "Amelanchier ovalis",
+    "origin": "heimisch",
+    "category": "shrub",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 2.1,
+    "minHeight": 0.7,
+    "maxHeight": 3.5,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Mehrstämmiger Wildstrauch"
+      }
+    ],
+    "bloomMonths": [
+      4,
+      5
+    ],
+    "bloomColor": "#ffffff",
+    "fruitMonths": [
+      7,
+      8
+    ],
+    "fruitColor": "#2a2238",
+    "foliageSummer": "#4f7d41",
+    "foliageAutumn": "#e05a2b",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "airy_shrub",
+    "barkColor": "#635a52",
+    "ecoScore": 17,
+    "ecoTags": [
+      "Heimische Wildform",
+      "Weiße Sternblüten",
+      "Feuerrote Herbstfärbung"
+    ],
+    "desc": "Heimische Felsenbirne für trockene, sonnige Lagen mit zarten weißen Frühlingsblüten, essbaren Beeren und leuchtendem Herbstlaub."
+  },
+  {
+    "id": "euonymus_europaeus",
+    "name": "Gewöhnliches Pfaffenhütchen",
+    "latin": "Euonymus europaeus",
+    "origin": "heimisch",
+    "category": "shrub",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 2.2,
+    "minHeight": 0.8,
+    "maxHeight": 3.8,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Wildstrauch (mehrtriebig)"
+      }
+    ],
+    "bloomMonths": [
+      5,
+      6
+    ],
+    "bloomColor": "#d8e39b",
+    "fruitMonths": [
+      9,
+      10,
+      11
+    ],
+    "fruitColor": "#e03e7d",
+    "foliageSummer": "#467538",
+    "foliageAutumn": "#c9283e",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "cornel",
+    "barkColor": "#596b45",
+    "ecoScore": 16,
+    "ecoTags": [
+      "Rotkehlchen-Leibspeise",
+      "Pink-orange Kapselfrüchte",
+      "Grüne Rinde"
+    ],
+    "desc": "Spektakulär im Herbst: leuchtend pink-orange Früchte und feuerrotes Laub – begehrte Nahrung für Rotkehlchen."
+  },
+  {
+    "id": "rubus_fruticosus",
+    "name": "Wilde Brombeere",
+    "latin": "Rubus fruticosus agg.",
+    "origin": "heimisch",
+    "category": "shrub",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 1.5,
+    "minHeight": 0.6,
+    "maxHeight": 2.4,
+    "nurseryForms": [
+      {
+        "id": "strauch",
+        "label": "Bogig rankender Wildbusch"
+      }
+    ],
+    "bloomMonths": [
+      6,
+      7,
+      8
+    ],
+    "bloomColor": "#f7dce6",
+    "fruitMonths": [
+      8,
+      9,
+      10
+    ],
+    "fruitColor": "#1d1924",
+    "foliageSummer": "#3f6e34",
+    "foliageAutumn": "#8f3832",
+    "evergreen": false,
+    "winterStanding": true,
+    "crownStyle": "wildrose",
+    "barkColor": "#5c3d38",
+    "ecoScore": 18,
+    "ecoTags": [
+      "Wintergrünes Igel-Dickicht",
+      "Nistplatz für Grasmücken",
+      "Markhaltige Stängel"
+    ],
+    "desc": "Undurchdringliches Schutzquartier für Igel und Heckenvögel; bietet Nektar, Beeren und markhaltige Zweige für Wildbienen."
+  },
+  {
+    "id": "knautia_arvensis",
+    "name": "Acker-Witwenblume",
+    "latin": "Knautia arvensis",
+    "origin": "heimisch",
+    "category": "perennial",
+    "light": [
+      "sonnig"
+    ],
+    "defaultHeight": 0.7,
+    "minHeight": 0.3,
+    "maxHeight": 1.0,
+    "nurseryForms": [
+      {
+        "id": "staude",
+        "label": "Wildstaude (P9)"
+      },
+      {
+        "id": "horst",
+        "label": "Wildblumenwiesen-Horst"
+      }
+    ],
+    "bloomMonths": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "bloomColor": "#9d6be0",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#527d44",
+    "foliageAutumn": "#706e4d",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "knapweed",
+    "barkColor": "#546945",
+    "ecoScore": 16,
+    "ecoTags": [
+      "Knautien-Sandbiene",
+      "Leitart der Blumenwiese",
+      "Falter-Magnet"
+    ],
+    "desc": "Zartviolette Blütenköpfchen auf schlanken Stängeln – unverzichtbare Pollenquelle für die streng spezialisierte Knautien-Sandbiene."
+  },
+  {
+    "id": "silene_dioica",
+    "name": "Rote Lichtnelke",
+    "latin": "Silene dioica",
+    "origin": "heimisch",
+    "category": "perennial",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 0.65,
+    "minHeight": 0.3,
+    "maxHeight": 0.9,
+    "nurseryForms": [
+      {
+        "id": "staude",
+        "label": "Wildstaude (P9)"
+      },
+      {
+        "id": "horst",
+        "label": "Saum-Gruppe"
+      }
+    ],
+    "bloomMonths": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "bloomColor": "#e03e7d",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#4d7d40",
+    "foliageAutumn": "#6e6b47",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "bellflower",
+    "barkColor": "#566b47",
+    "ecoScore": 14,
+    "ecoTags": [
+      "Nachtfalter- & Hummelblume",
+      "Halbschatten-Saum",
+      "Selbstaussaat"
+    ],
+    "desc": "Leuchtend pinkrote Blüten am Gehölzsaum; zieht Hummeln, Tagfalter und dämmerungsaktive Nachtfalter an."
+  },
+  {
+    "id": "leucanthemum_vulgare",
+    "name": "Wiesen-Margerite",
+    "latin": "Leucanthemum vulgare",
+    "origin": "heimisch",
+    "category": "perennial",
+    "light": [
+      "sonnig"
+    ],
+    "defaultHeight": 0.6,
+    "minHeight": 0.3,
+    "maxHeight": 0.85,
+    "nurseryForms": [
+      {
+        "id": "staude",
+        "label": "Wildstaude (P9)"
+      },
+      {
+        "id": "horst",
+        "label": "Margeriten-Tuff"
+      }
+    ],
+    "bloomMonths": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "bloomColor": "#ffffff",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#4a783b",
+    "foliageAutumn": "#6b6b48",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "umbel_perennial",
+    "barkColor": "#526942",
+    "ecoScore": 14,
+    "ecoTags": [
+      "Klassiker der Wildblumenwiese",
+      "Wildbienen & Käfer",
+      "Selbstaussaat"
+    ],
+    "desc": "Die beste Saatmischung wächst wild: strahlend weiße Korbblüten mit gelber Mitte als Landeplatz für Dutzende Insektenarten."
+  },
+  {
+    "id": "thymus_pulegioides",
+    "name": "Arznei-Thymian (Wilder Quendel)",
+    "latin": "Thymus pulegioides",
+    "origin": "heimisch",
+    "category": "perennial",
+    "light": [
+      "sonnig"
+    ],
+    "defaultHeight": 0.25,
+    "minHeight": 0.15,
+    "maxHeight": 0.4,
+    "nurseryForms": [
+      {
+        "id": "horst",
+        "label": "Duftendes Trockenmauer-Polster"
+      }
+    ],
+    "bloomMonths": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "bloomColor": "#d65db1",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#4d7845",
+    "foliageAutumn": "#5e6b4c",
+    "evergreen": true,
+    "winterStanding": true,
+    "crownStyle": "lavender",
+    "barkColor": "#635345",
+    "ecoScore": 16,
+    "ecoTags": [
+      "Thymian-Ameisenbläuling",
+      "Trockenmauer & Kiesbeet",
+      "Wintergrüner Bodendecker"
+    ],
+    "desc": "Heimischer Wildthymian für Trockenmauern und Kiesbeete; Wirtspflanze seltener Bläulinge und begehrte Bienenweide."
+  },
+  {
+    "id": "caltha_palustris",
+    "name": "Sumpf-Dotterblume",
+    "latin": "Caltha palustris",
+    "origin": "heimisch",
+    "category": "perennial",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 0.4,
+    "minHeight": 0.2,
+    "maxHeight": 0.6,
+    "nurseryForms": [
+      {
+        "id": "staude",
+        "label": "Teichrand-Staude (P9)"
+      }
+    ],
+    "bloomMonths": [
+      3,
+      4,
+      5
+    ],
+    "bloomColor": "#ffd426",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#3d7338",
+    "foliageAutumn": "#6b6e42",
+    "evergreen": false,
+    "winterStanding": false,
+    "crownStyle": "umbel_perennial",
+    "barkColor": "#4f6b42",
+    "ecoScore": 15,
+    "ecoTags": [
+      "Frühe Teichrand-Nektarquelle",
+      "Schwebfliegen & Wildbienen"
+    ],
+    "desc": "Leuchtet im Erst- und Vollfrühling dottergelb am Naturteich-Ufer und versorgt frühe Wildbienen."
   }
 ]

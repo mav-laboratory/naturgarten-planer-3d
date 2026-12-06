@@ -845,7 +845,7 @@ function updateNurseryConfigurator() {
   if (!p) return;
   document.getElementById('selected-plant-name').textContent = p.name;
   document.getElementById('selected-plant-latin').textContent = p.latin;
-  document.getElementById('selected-plant-asset-id').textContent = `Asset: assets/plants/${p.id}.png`;
+  document.getElementById('selected-plant-asset-id').textContent = `assets/plants/${p.id}.png`;
   const thumb = document.getElementById('selected-plant-thumb');
   if (thumb) { thumb.style.display = 'block'; thumb.src = `./assets/plants/${p.id}.png`; }
   document.getElementById('selected-plant-desc').textContent = p.desc;
@@ -1356,19 +1356,27 @@ assets.setOnAssetLoaded(() => {
   rebuildAllMeshes();
 });
 
-document.getElementById('input-illustrations').addEventListener('change', async e => {
-  const files = Array.from(e.target.files || []);
-  if (!files.length) return;
-  const names = [];
-  for (const file of files) {
-    names.push(await assets.registerUploadedFile(file));
-  }
-  alert(`Illustration(en) geladen: ${names.join(', ')}. Sie werden sofort in 3D angezeigt!`);
-});
+// Collapsible Left Sidebar
+const workspaceEl = document.getElementById('workspace');
+const reopenPillEl = document.getElementById('btn-expand-sidebar');
+
+function toggleSidebar(forceCollapsed = null) {
+  const collapsed = forceCollapsed !== null
+    ? forceCollapsed
+    : !workspaceEl.classList.contains('sidebar-collapsed');
+  workspaceEl.classList.toggle('sidebar-collapsed', collapsed);
+  reopenPillEl.classList.toggle('hidden', !collapsed);
+  // Recalculate 3D canvas aspect smoothly during & after CSS transition
+  setTimeout(onResize, 60);
+  setTimeout(onResize, 260);
+}
+
+document.getElementById('btn-toggle-sidebar').addEventListener('click', () => toggleSidebar());
+reopenPillEl.addEventListener('click', () => toggleSidebar(false));
 
 document.getElementById('btn-toggle-2d-assets').addEventListener('click', e => {
   state.useFolderAssets = !state.useFolderAssets;
-  e.target.textContent = `🖼️ 2D-Assets: ${state.useFolderAssets ? 'Ein' : 'Aus'}`;
+  e.target.textContent = `🖼️ Ordner-Illus: ${state.useFolderAssets ? 'Ein' : 'Aus'}`;
   e.target.classList.toggle('active-btn', state.useFolderAssets);
   rebuildPlotGeometry();
   rebuildAllMeshes();

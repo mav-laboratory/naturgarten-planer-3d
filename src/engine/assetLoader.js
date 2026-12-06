@@ -5,7 +5,6 @@ class AssetRegistry {
     this.loader = new THREE.TextureLoader();
     this.cache = new Map();
     this.pending = new Map();
-    this.customOverrides = new Map();
     this.onAssetLoadedCallback = null;
   }
 
@@ -13,26 +12,10 @@ class AssetRegistry {
     this.onAssetLoadedCallback = cb;
   }
 
-  registerUploadedFile(file) {
-    return new Promise((resolve) => {
-      const url = URL.createObjectURL(file);
-      const tex = this.loader.load(url, () => {
-        tex.colorSpace = THREE.SRGBColorSpace;
-        const baseName = file.name.replace(/\.[^.]+$/, '').toLowerCase();
-        this.customOverrides.set(baseName, tex);
-        if (this.onAssetLoadedCallback) this.onAssetLoadedCallback(baseName);
-        resolve(baseName);
-      });
-    });
-  }
-
   getTexture(folder, baseName, options = {}) {
     const cleanKey = baseName.toLowerCase();
-    if (this.customOverrides.has(cleanKey)) {
-      return this.customOverrides.get(cleanKey);
-    }
-
     const url = `./assets/${folder}/${cleanKey}.png`;
+
     if (this.cache.has(url)) {
       return this.cache.get(url);
     }
@@ -66,17 +49,15 @@ class AssetRegistry {
     return null;
   }
 
-  // Only activates 3D cutout cards when the user uploaded a live file OR explicitly toggled custom 2D cutouts
+  // Automatically resolves seasonal or base PNGs dropped into assets/plants/
   getCustomPlantCutout(plantId, seasonId, useFolderAssets = false) {
-    const seasonalKey = `${plantId}_${seasonId}`.toLowerCase();
-    if (this.customOverrides.has(seasonalKey)) return this.customOverrides.get(seasonalKey);
-    if (this.customOverrides.has(plantId.toLowerCase())) return this.customOverrides.get(plantId.toLowerCase());
     if (!useFolderAssets) return null;
+    const seasonalKey = `${plantId}_${seasonId}`.toLowerCase();
     return this.getTexture('plants', seasonalKey) || this.getTexture('plants', plantId);
   }
 
   getGroundTexture(textureKey, repeat = 0.28, useFolderAssets = false) {
-    if (!useFolderAssets && !this.customOverrides.has(textureKey.toLowerCase())) return null;
+    if (!useFolderAssets) return null;
     return this.getTexture('textures', textureKey, { repeat });
   }
 }

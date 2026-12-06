@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Naturgarten-Planer 3D – 42 Arten, Phänologie & Asset-Pipeline</title>
+  <title>Naturgarten-Planer 3D – Die beste Saatmischung wächst wild</title>
   <link rel="stylesheet" href="./src/styles/main.css" />
   <script type="importmap">
     {
@@ -18,10 +18,17 @@
   <div id="app">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-badge">🌿</div>
-        <div>
-          <h1>Naturgarten-Planer 3D</h1>
-          <span class="subtitle">42 Pflanzenarten · 14 Tierarten · 10 Phänologie-Phasen</span>
+        <button id="btn-toggle-sidebar" class="btn-icon" title="Seitenmenü ein-/ausklappen" aria-label="Menü umschalten">☰</button>
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22v-9" />
+            <path d="M12 13c-4.5 0-8-3-8-7.5C8.5 5.5 12 8.5 12 13Z" />
+            <path d="M12 11c4.5 0 8-3 8-7.5-4.5 0-8 3-8 7.5Z" />
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1>Naturgarten-Planer <span class="badge-3d">3D</span></h1>
+          <span class="motto">„Die beste Saatmischung wächst wild“</span>
         </div>
       </div>
 
@@ -38,49 +45,46 @@
       </div>
 
       <div class="actions">
-        <label class="btn-secondary file-label" title="Eigene PNG-Illustrationen live testen (z. B. betula_pendula.png)">
-          🎨 Illus testen <input type="file" id="input-illustrations" accept="image/png,image/webp" multiple hidden />
-        </label>
-        <button id="btn-toggle-2d-assets" class="btn-secondary" title="Zwischen 3D-Modellen und PNG-Platzhaltern aus assets/ umschalten">🖼️ 2D-Assets: Aus</button>
-        <button id="btn-plot-mode" class="btn-secondary" title="Grundriss-Ecken bearbeiten">📐 Grundriss</button>
-        <button id="btn-preset" class="btn-secondary" title="Beispielgarten laden">🏡 Demo</button>
-        <button id="btn-export" class="btn-secondary" title="Garten als JSON speichern">💾 Export</button>
-        <label class="btn-secondary file-label" title="JSON-Garten laden">
+        <button id="btn-toggle-2d-assets" class="btn-ghost" title="Zwischen 3D-Polygonelementen und eigenen PNG-Assets aus assets/ umschalten">🖼️ Ordner-Illus: Aus</button>
+        <button id="btn-plot-mode" class="btn-ghost" title="Grundriss-Ecken bearbeiten">📐 Grundriss</button>
+        <button id="btn-preset" class="btn-ghost" title="Wilden Beispielgarten laden">🌾 Wildgarten</button>
+        <button id="btn-export" class="btn-ghost" title="Garten als JSON speichern">💾 Export</button>
+        <label class="btn-ghost file-label" title="JSON-Garten laden">
           📂 Import <input type="file" id="input-import" accept=".json" hidden />
         </label>
-        <button id="btn-clear" class="btn-danger" title="Alles leeren">🗑️</button>
+        <button id="btn-clear" class="btn-ghost-danger" title="Alles leeren">🗑️</button>
       </div>
     </header>
 
-    <div class="workspace">
-      <aside class="sidebar">
+    <div class="workspace" id="workspace">
+      <aside class="sidebar" id="sidebar">
         <nav class="tabs">
-          <button class="tab-btn active" data-tab="plants">🌳 Pflanzen (<span id="plant-total-count">42</span>)</button>
-          <button class="tab-btn" data-tab="fences">🪵 Zäune</button>
-          <button class="tab-btn" data-tab="structures">🏡 Garten</button>
-          <button class="tab-btn" data-tab="ecology">🦋 Tiere (<span id="animal-count">0</span>)</button>
+          <button class="tab-btn active" data-tab="plants">Flora (<span id="plant-total-count">54</span>)</button>
+          <button class="tab-btn" data-tab="fences">Säume</button>
+          <button class="tab-btn" data-tab="structures">Biotop</button>
+          <button class="tab-btn" data-tab="ecology">Fauna (<span id="animal-count">0</span>)</button>
         </nav>
 
         <div class="tool-status" id="tool-status">
-          <span id="tool-status-text">Modus: Pflanze platzieren</span>
-          <button id="btn-select-mode" class="btn-mini">✋ Auswählen / Verschieben</button>
+          <span id="tool-status-text">Modus: Pflanze setzen</span>
+          <button id="btn-select-mode" class="btn-pill">✋ Verschieben</button>
         </div>
 
-        <!-- TAB 1: PLANTS -->
+        <!-- TAB 1: FLORA -->
         <section class="tab-panel active" id="panel-plants">
-          <input type="search" id="search-plant" class="search-input" placeholder="🔍 Art suchen (z. B. Schlehe, Holunder, Linde, Thuja...)" />
+          <input type="search" id="search-plant" class="search-input" placeholder="Art suchen (z. B. Eiche, Rhododendron, Hibiskus, Schlehe...)" />
           <div class="filter-bar three-col">
             <select id="filter-origin" title="Herkunft filtern">
               <option value="all">Alle Herkünfte</option>
-              <option value="heimisch">🟢 Heimisch (34)</option>
-              <option value="nicht-heimisch">🟡 Nicht heimisch (5)</option>
-              <option value="invasiv">🔴 Invasiv (3)</option>
+              <option value="heimisch">Heimisch (43)</option>
+              <option value="nicht-heimisch">Nicht heimisch (8)</option>
+              <option value="invasiv">Invasiv (3)</option>
             </select>
             <select id="filter-category" title="Wuchstyp filtern">
-              <option value="all">Alle Typen</option>
-              <option value="tree">Bäume (9)</option>
-              <option value="shrub">Sträucher (11)</option>
-              <option value="perennial">Stauden (11)</option>
+              <option value="all">Alle Wuchsformen</option>
+              <option value="tree">Bäume (10)</option>
+              <option value="shrub">Sträucher (17)</option>
+              <option value="perennial">Wildstauden (16)</option>
               <option value="climber">Kletterer (3)</option>
             </select>
             <select id="filter-light" title="Lichtlage filtern">
@@ -98,7 +102,7 @@
                 <div>
                   <strong id="selected-plant-name">Hängebirke</strong>
                   <span class="latin" id="selected-plant-latin">Betula pendula</span>
-                  <span class="asset-hint" id="selected-plant-asset-id">Asset: assets/plants/betula_pendula.png</span>
+                  <span class="asset-hint" id="selected-plant-asset-id">assets/plants/betula_pendula.png</span>
                 </div>
               </div>
               <span id="selected-plant-origin-badge" class="origin-badge origin-heimisch">Heimisch</span>
@@ -106,7 +110,7 @@
             <p class="plant-desc" id="selected-plant-desc"></p>
             <div class="nursery-controls">
               <label>
-                Baumschul-Wuchsform:
+                Wuchsform
                 <select id="nursery-form"></select>
               </label>
               <div class="slider-pair">
@@ -126,12 +130,12 @@
           <div class="item-grid" id="plant-list"></div>
         </section>
 
-        <!-- TAB 2: FENCES -->
+        <!-- TAB 2: FENCES & HEDGES -->
         <section class="tab-panel" id="panel-fences">
-          <p class="panel-hint">Wähle einen Zaun- oder Heckentyp und klicke Start- und Endpunkte im Garten an (Rechtsklick oder ESC beendet die Linie).</p>
+          <p class="panel-hint">Start- und Endpunkte im Garten anklicken, um Hecken, Trockenmauern oder Zäune zu ziehen (Rechtsklick/ESC beendet).</p>
           <div class="nursery-box">
             <label>
-              Höhe des Elements: <strong id="fence-height-val">1.4 m</strong>
+              Höhe: <strong id="fence-height-val">1.4 m</strong>
               <input type="range" id="fence-height" min="0.5" max="2.5" step="0.1" value="1.4" />
             </label>
           </div>
@@ -140,20 +144,20 @@
 
         <!-- TAB 3: STRUCTURES & ZONES -->
         <section class="tab-panel" id="panel-structures">
-          <h3 class="subhead">Gartenhaus, Möbel, Kompost & Kleinstrukturen</h3>
+          <h3 class="subhead">Kleinstrukturen & Garten</h3>
           <div class="nursery-box">
             <label>
-              Drehung vor Platzierung: <strong id="struct-rot-val">0°</strong>
+              Ausrichtung: <strong id="struct-rot-val">0°</strong>
               <input type="range" id="struct-rot" min="0" max="345" step="15" value="0" />
             </label>
           </div>
           <div class="item-grid" id="structure-list"></div>
 
           <div class="subhead-row">
-            <h3 class="subhead">Boden- & Lebensraumzonen</h3>
-            <button id="btn-zone-eraser" class="btn-danger-mini">🧹 Zonen-Radiergummi</button>
+            <h3 class="subhead">Lebensraum-Zonen</h3>
+            <button id="btn-zone-eraser" class="btn-danger-mini">🧹 Radierer</button>
           </div>
-          <p class="panel-hint">Klicke/ziehe zum Malen. Zum Löschen Radiergummi nutzen oder im Auswahlmodus anklicken.</p>
+          <p class="panel-hint">Klicken & ziehen zum Aufmalen von Wildwiese, Teich oder Kiesbeet.</p>
           <div class="nursery-box">
             <label>
               Pinsel-Radius: <strong id="zone-radius-val">1.8 m</strong>
@@ -162,12 +166,12 @@
           </div>
           <div class="zone-grid" id="zone-list"></div>
 
-          <h3 class="subhead">Grundriss-Vorlagen</h3>
+          <h3 class="subhead">Grundriss-Formen</h3>
           <div class="plot-presets">
-            <button class="btn-secondary plot-preset-btn" data-preset="rect">Rechteck (18×14 m)</button>
-            <button class="btn-secondary plot-preset-btn" data-preset="large">Groß (24×18 m)</button>
-            <button class="btn-secondary plot-preset-btn" data-preset="lshape">L-Form</button>
-            <button class="btn-secondary plot-preset-btn" data-preset="trapez">Eckgrundstück</button>
+            <button class="btn-ghost plot-preset-btn" data-preset="rect">Rechteck (18×14 m)</button>
+            <button class="btn-ghost plot-preset-btn" data-preset="large">Weitläufig (24×18 m)</button>
+            <button class="btn-ghost plot-preset-btn" data-preset="lshape">L-Form</button>
+            <button class="btn-ghost plot-preset-btn" data-preset="trapez">Eckgrundstück</button>
           </div>
         </section>
 
@@ -176,38 +180,43 @@
           <div class="bio-card">
             <div class="bio-score-ring">
               <span id="bio-score">0</span>
-              <small>Öko-Punkte</small>
+              <small>Öko-Index</small>
             </div>
             <div>
               <strong id="bio-rank">Neuanlage</strong>
-              <p id="bio-summary">Platziere heimische Gehölze und Strukturen. Invasive Arten mindern die Artenvielfalt.</p>
+              <p id="bio-summary">Heimische Wildstauden, Sträucher und Totholz vernetzen den Garten zum Lebensraum.</p>
             </div>
           </div>
           <div id="invasive-warning" class="warning-box hidden"></div>
           <div class="subhead-row">
-            <h3 class="subhead">Tierarten in dieser Phase</h3>
-            <label class="toggle-labels"><input type="checkbox" id="toggle-fauna-labels" checked /> Namen in 3D</label>
+            <h3 class="subhead">Aktive Tierarten</h3>
+            <label class="toggle-labels"><input type="checkbox" id="toggle-fauna-labels" checked /> 3D-Namen</label>
           </div>
           <div id="animal-list" class="animal-list"></div>
         </section>
       </aside>
 
+      <!-- Floating reopen pill when sidebar is collapsed -->
+      <button id="btn-expand-sidebar" class="sidebar-reopen-pill hidden" title="Planungsmenü öffnen">
+        🌿 Menü öffnen
+      </button>
+
       <main class="viewport-wrap">
         <canvas id="three-canvas"></canvas>
 
         <div id="plot-editor-bar" class="floating-banner hidden">
-          <span>📐 <strong>Grundriss-Modus:</strong> Ziehe gelbe Eckpfosten · Klicke blaue (+) Punkte für neue Ecken · Rechtsklick auf Ecke entfernt sie</span>
+          <span>📐 <strong>Grundriss:</strong> Gelbe Ecken ziehen · Blaue (+) Punkte teilen Kanten · Rechtsklick löscht Ecke</span>
           <button id="btn-plot-done" class="btn-accent-mini">✓ Fertig</button>
         </div>
 
         <div class="minimap-card">
           <div class="minimap-header">
-            <span>🧭 2D-Grundriss & Blickfeld</span>
+            <span>Grundriss & Blickfeld</span>
             <span id="plot-area-label">252 m²</span>
           </div>
-          <canvas id="minimap-canvas" width="235" height="190"></canvas>
+          <canvas id="minimap-canvas" width="224" height="178"></canvas>
           <div class="minimap-legend">
-            <span><i class="dot cam"></i> Standort & Sichtkegel</span>
+            <span><i class="dot cam"></i> Blickwinkel</span>
             <span><i class="dot fauna"></i> Wildtiere</span>
           </div>
         </div>
@@ -216,11 +225,11 @@
           <div id="inspector-bar" class="inspector-bar hidden">
             <span id="inspector-title">Ausgewählt: –</span>
             <span class="inspector-hint">(Ziehen zum Verschieben)</span>
-            <button id="btn-rotate-selected" class="btn-mini">↻ +30°</button>
-            <button id="btn-delete-selected" class="btn-danger-mini">🗑️ Entfernen</button>
+            <button id="btn-rotate-selected" class="btn-pill">↻ +30°</button>
+            <button id="btn-delete-selected" class="btn-danger-mini">Entfernen</button>
           </div>
           <div class="controls-hint">
-            🖱️ Linksklick: Platzieren / Auswählen & Ziehen · Rechtsklick & Ziehen: Drehen · Mausrad: Zoomen · R: +45° · Entf: Löschen
+            Linksklick: Setzen / Ziehen · Rechtsklick: Drehen · Mausrad: Zoom · R: +45° · Entf: Löschen
           </div>
         </div>
       </main>
