@@ -31,7 +31,9 @@ const state = {
   toolMode: 'place', // 'place' | 'select' | 'zone' | 'erase-zone' | 'plot-edit'
   showFaunaLabels: true,
 
-  useFolderAssets: false,
+  useFolderAssets: true,
+  timeOfDay: 'day',
+  weather: 'clear',
   selectedPlantId: '',
   nurseryForm: '',
   nurseryHeight: 2.5,
@@ -106,6 +108,43 @@ sunLight.shadow.camera.top = d;
 sunLight.shadow.camera.bottom = -d;
 sunLight.shadow.bias = -0.0005;
 scene.add(sunLight);
+
+// Warm window point light for night mode
+const nightPointLight = new THREE.PointLight('#ffbb66', 0, 15, 1.5);
+nightPointLight.position.set(0, 1.6, 0);
+scene.add(nightPointLight);
+
+// Starfield for Night Mode
+const starCount = 260;
+const starPos = new Float32Array(starCount * 3);
+for (let i = 0; i < starCount; i++) {
+  const theta = (i * 2.39996) % (Math.PI * 2);
+  const phi = Math.acos(0.18 + ((i * 37) % 100) * 0.008);
+  const r = 68;
+  starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+  starPos[i * 3 + 1] = r * Math.cos(phi);
+  starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+}
+const starGeo = new THREE.BufferGeometry();
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+const starMat = new THREE.PointsMaterial({ color: '#eef4ff', size: 0.44, transparent: true, opacity: 0 });
+const starField = new THREE.Points(starGeo, starMat);
+scene.add(starField);
+
+// Rain particle system for Rain Weather
+const rainCount = 650;
+const rainPos = new Float32Array(rainCount * 3);
+for (let i = 0; i < rainCount; i++) {
+  rainPos[i * 3] = (Math.random() - 0.5) * 34;
+  rainPos[i * 3 + 1] = Math.random() * 16;
+  rainPos[i * 3 + 2] = (Math.random() - 0.5) * 34;
+}
+const rainGeo = new THREE.BufferGeometry();
+rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+const rainMat = new THREE.PointsMaterial({ color: '#b8d8f0', size: 0.11, transparent: true, opacity: 0.65 });
+const rainSystem = new THREE.Points(rainGeo, rainMat);
+rainSystem.visible = false;
+scene.add(rainSystem);
 
 // Infinite virtual drag plane at y=0
 const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -222,11 +261,60 @@ function applySeasonAtmosphere() {
   document.getElementById('season-indicator').textContent = s.indicator;
   document.getElementById('season-slider').value = state.seasonIndex;
 
-  scene.background.set(s.sky);
-  scene.fog.color.set(s.sky);
-  sunLight.color.set(s.sunColor);
-  sunLight.intensity = s.sunInt;
-  sunLight.position.set(...s.sunPos);
+  const isNight = state.timeOfDay === 'night';
+  const w = state.weather;
+
+  let skyHex = isNight ? '#0c1424' : s.sky;
+  let fogDensity = isNight ? 0.0155 : 0.013;
+  let sunCol = isNight ? '#8cb2e8' : s.sunColor;
+  let sunInt = isNight ? 0.42 : s.sunInt;
+  let hemiInt = isNight ? 0.36 : 0.95;
+
+  if (w === 'overcast') {
+    skyHex = isNight ? '#141a24' : '#8d9ba6';
+    fogDensity = 0.019;
+    sunInt *= 0.55;
+    hemiInt *= 0.85;
+  } else if (w === 'rain') {
+    skyHex = isNight ? '#0e1520' : '#6b7b8a';
+    fogDensity = 0.024;
+    sunInt *= 0.42;
+    hemiInt *= 0.78;
+  } else if (w === 'mist') {
+    skyHex = isNight ? '#192334' : '#c6d4d9';
+    fogDensity = 0.036;
+    sunInt *= 0.65;
+  }
+
+  scene.background.set(skyHex);
+  scene.fog.color.set(skyHex);
+  scene.fog.density = fogDensity;
+  sunLight.color.set(sunCol);
+  sunLight.intensity = sunInt;
+  if (isNight) {
+    sunLight.position.set(-15, 22, -13);
+    hemiLight.color.set('#304878');
+    hemiLight.groundColor.set('#131c18');
+  } else {
+    sunLight.position.set(...s.sunPos);
+    hemiLight.color.set('#fff8e8');
+    hemiLight.groundColor.set('#425e3c');
+  }
+  hemiLight.intensity = hemiInt;
+
+  starMat.opacity = (isNight && w === 'clear') ? 0.9 : (isNight && w === 'mist' ? 0.35 : 0);
+  rainSystem.visible = (w === 'rain');
+
+  const house = state.placedStructures.find(st =>
+    st.structId === 'gartenhaus_klein' || st.structId === 'gartenhaus_gross' || st.structId === 'gartenhaus'
+  );
+  if (isNight && house) {
+    nightPointLight.position.set(house.x, 1.55, house.z);
+    nightPointLight.intensity = 2.4;
+  } else {
+    nightPointLight.intensity = 0;
+  }
+
   apronMat.color.set(s.apron);
   rebuildPlotGeometry();
 }
@@ -267,7 +355,7 @@ function rebuildAllMeshes() {
   state.placedStructures.forEach(item => {
     const def = STRUCTURES.find(s => s.id === item.structId);
     if (!def) return;
-    const mesh = buildStructureMesh(def, sObj);
+    const mesh = buildStructureMesh(def, sObj, state.timeOfDay === 'night');
     mesh.position.set(item.x, 0, item.z);
     mesh.rotation.y = item.rotation;
     mesh.userData = { uid: item.uid, kind: 'structure', label: def.name };
@@ -367,7 +455,12 @@ function updateEcologyAndFauna() {
     const tagMatches = (f.requiredTags || []).filter(tid => tagIds.has(tid));
     const totalMatches = plantMatches.length + tagMatches.length;
     const seasonOk = (f.activeMonths || []).some(m => sObj.months.includes(m));
-    const unlocked = totalMatches >= f.minMatches && seasonOk;
+    const act = f.activity || 'day';
+    const timeOk = state.timeOfDay === 'night'
+      ? (act === 'night' || act === 'both')
+      : (act === 'day' || act === 'both');
+    const rainOk = state.weather !== 'rain' || f.type === 'frog' || f.type === 'hedgehog';
+    const unlocked = totalMatches >= f.minMatches && seasonOk && timeOk && rainOk;
 
     if (unlocked) {
       presentCount++;
@@ -387,7 +480,7 @@ function updateEcologyAndFauna() {
       for (let i = 0; i < spawnCount; i++) {
         const anchor = anchors[i % anchors.length];
         const mesh = buildAnimalMesh(f, state.showFaunaLabels && i === 0);
-        const isGround = f.type === 'hedgehog' || f.type === 'lizard' || f.type === 'squirrel';
+        const isGround = f.type === 'hedgehog' || f.type === 'lizard' || f.type === 'squirrel' || f.type === 'frog';
         const startY = isGround ? 0.015 : Math.max(0.45, anchor.y + 0.3);
         const startAngle = Math.random() * Math.PI * 2;
         const startDist = 0.4 + Math.random() * 0.9;
@@ -439,7 +532,11 @@ function updateEcologyAndFauna() {
         </div>
         <small><em>${f.latin}</em></small>
       </div>
-      <p>${unlocked ? f.reason : (!seasonOk && totalMatches >= f.minMatches ? 'In dieser phänologischen Phase in Winterruhe / inaktiv.' : f.reason)}</p>
+      <p>${unlocked ? f.reason : (!seasonOk && totalMatches >= f.minMatches
+        ? 'In dieser phänologischen Phase in Winterruhe / inaktiv.'
+        : (!timeOk && totalMatches >= f.minMatches
+          ? (act === 'night' ? '🌙 Nachtaktiv – schalte oben auf „Nacht“, um diese Art zu beobachten.' : '☀️ Tagaktiv – ruht nachts im Versteck.')
+          : (!rainOk && totalMatches >= f.minMatches ? '🌧️ Sucht bei Regen Unterschlupf im dichten Laub & Gehölz.' : f.reason)))}</p>
     `;
     listEl.appendChild(card);
   });
@@ -503,7 +600,7 @@ function updateHoverPreview(pt) {
     previewGroup.add(ghost);
   } else if (state.activeTab === 'structures') {
     const def = STRUCTURES.find(s => s.id === state.selectedStructId);
-    const ghost = buildStructureMesh(def, sObj);
+    const ghost = buildStructureMesh(def, sObj, state.timeOfDay === 'night');
     ghost.position.set(pt.x, 0, pt.z);
     ghost.rotation.y = THREE.MathUtils.degToRad(state.structRot);
     ghost.traverse(c => {
@@ -1094,11 +1191,12 @@ function loadDemoGarden() {
   ];
 
   state.placedStructures = [
-    { uid: 's1', structId: 'gartenhaus', x: -5.8, z: -4.4, rotation: 0 },
-    { uid: 's2', structId: 'haengematte', x: -1.2, z: -3.9, rotation: 0.35 },
+    { uid: 's1', structId: 'gartenhaus_gross', x: -5.6, z: -4.2, rotation: 0 },
+    { uid: 's2', structId: 'haengematte', x: -0.9, z: -3.9, rotation: 0.35 },
     { uid: 's3', structId: 'komposttonne', x: 7.4, z: -5.2, rotation: 0.2 },
-    { uid: 's4', structId: 'wildbienenhotel', x: -3.2, z: 3.8, rotation: 0.4 },
-    { uid: 's5', structId: 'totholzpyramide', x: 6.5, z: 4.5, rotation: 0.8 }
+    { uid: 's4', structId: 'lehm_loesswand', x: -3.4, z: 3.9, rotation: 0.35 },
+    { uid: 's5', structId: 'wildbienenhotel', x: -1.3, z: 4.3, rotation: 0.1 },
+    { uid: 's6', structId: 'totholzpyramide', x: 6.5, z: 4.5, rotation: 0.8 }
   ];
 
   state.placedFences = [
@@ -1120,7 +1218,9 @@ function loadDemoGarden() {
     { uid: 'p9', plantId: 'salvia_pratensis', nurseryForm: 'horst', height: 0.8, x: -0.6, z: 3.1, rotation: 1.2 },
     { uid: 'p10', plantId: 'lythrum_salicaria', nurseryForm: 'horst', height: 1.3, x: 3.2, z: -0.6, rotation: 0.6 },
     { uid: 'p11', plantId: 'urtica_dioica', nurseryForm: 'horst', height: 1.2, x: 7.2, z: 3.4, rotation: 0.1 },
-    { uid: 'p12', plantId: 'lavandula_angustifolia', nurseryForm: 'horst', height: 0.6, x: -4.2, z: -1.2, rotation: 0.5 }
+    { uid: 'p12', plantId: 'lavandula_angustifolia', nurseryForm: 'horst', height: 0.6, x: -4.2, z: -1.2, rotation: 0.5 },
+    { uid: 'p13', plantId: 'salix_matsudana_tortuosa', nurseryForm: 'mehrstaemmig', height: 5.0, x: 5.2, z: 1.8, rotation: 0.6 },
+    { uid: 'p14', plantId: 'oenothera_biennis', nurseryForm: 'horst', height: 1.2, x: 1.4, z: 3.6, rotation: 0.2 }
   ];
 
   rebuildPlotGeometry();
@@ -1144,6 +1244,16 @@ function animate() {
 
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
+
+  if (rainSystem.visible) {
+    const rAttr = rainSystem.geometry.attributes.position;
+    for (let i = 0; i < rAttr.count; i++) {
+      let y = rAttr.getY(i) - dt * 15.5;
+      if (y < 0) y = 16;
+      rAttr.setY(i, y);
+    }
+    rAttr.needsUpdate = true;
+  }
 
   activeFaunaAgents.forEach(agent => {
     const m = agent.mesh;
@@ -1280,8 +1390,46 @@ function animate() {
           }
         }
       }
+    } else if (agent.type === 'frog') {
+      if (agent.pauseTimer > 0) {
+        agent.pauseTimer -= dt;
+        m.position.y = 0.015;
+      } else {
+        const dx = target.x - m.position.x;
+        const dz = target.z - m.position.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist < 0.09) {
+          agent.wpIndex = (agent.wpIndex + 1) % agent.waypoints.length;
+          agent.pauseTimer = 1.6 + Math.random() * 2.5;
+        } else {
+          m.rotation.y = Math.atan2(dx, dz);
+          const hop = Math.abs(Math.sin(t * 7 + agent.phase));
+          const step = Math.min(dist, (0.45 + hop * 0.65) * dt);
+          m.position.x += (dx / dist) * step;
+          m.position.z += (dz / dist) * step;
+          m.position.y = 0.015 + hop * 0.14;
+        }
+      }
+    } else if (agent.type === 'firefly') {
+      const orb = m.getObjectByName('glowOrb');
+      if (orb && orb.material) {
+        orb.material.emissiveIntensity = 1.1 + Math.max(0, Math.sin(t * 3.2 + agent.phase)) * 2.6;
+      }
+      const dx = target.x - m.position.x;
+      const dy = target.y - m.position.y;
+      const dz = target.z - m.position.z;
+      const dist = Math.hypot(dx, dy, dz);
+      if (dist < 0.12) {
+        agent.wpIndex = (agent.wpIndex + 1) % agent.waypoints.length;
+      } else {
+        m.rotation.y = Math.atan2(dx, dz);
+        const step = Math.min(dist, 0.55 * dt);
+        m.position.x += (dx / dist) * step + Math.sin(t * 3 + agent.phase) * 0.004;
+        m.position.y += (dy / dist) * step + Math.sin(t * 2.4 + agent.phase) * 0.005;
+        m.position.z += (dz / dist) * step;
+      }
     } else {
-      // Butterflies, Bees, Bumblebees & Dragonflies: flower-to-flower flight with brief nectar feeding pauses
+      // Butterflies, Moths, Bats, Bees, Bumblebees & Dragonflies
       if (agent.pauseTimer > 0) {
         agent.pauseTimer -= dt;
         const gentleFlap = Math.sin(t * (agent.type === 'butterfly' ? 5 : 28) + agent.phase) * 0.35;
@@ -1374,12 +1522,18 @@ function toggleSidebar(forceCollapsed = null) {
 document.getElementById('btn-toggle-sidebar').addEventListener('click', () => toggleSidebar());
 reopenPillEl.addEventListener('click', () => toggleSidebar(false));
 
-document.getElementById('btn-toggle-2d-assets').addEventListener('click', e => {
-  state.useFolderAssets = !state.useFolderAssets;
-  e.target.textContent = `🖼️ Ordner-Illus: ${state.useFolderAssets ? 'Ein' : 'Aus'}`;
-  e.target.classList.toggle('active-btn', state.useFolderAssets);
-  rebuildPlotGeometry();
+document.getElementById('btn-toggle-time').addEventListener('click', e => {
+  state.timeOfDay = state.timeOfDay === 'day' ? 'night' : 'day';
+  e.target.textContent = state.timeOfDay === 'night' ? '🌙 Nacht' : '☀️ Tag';
+  e.target.classList.toggle('night-active', state.timeOfDay === 'night');
+  applySeasonAtmosphere();
   rebuildAllMeshes();
+});
+
+document.getElementById('select-weather').addEventListener('change', e => {
+  state.weather = e.target.value;
+  applySeasonAtmosphere();
+  updateEcologyAndFauna();
 });
 
 async function boot() {

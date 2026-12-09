@@ -115,6 +115,54 @@ export function buildPlantMesh(plant, nurseryForm, height, seasonObj, useFolderA
   });
   const h = height;
 
+  if (plant.crownStyle === 'corkscrew_willow') {
+    const stems = nurseryForm === 'mehrstaemmig' ? 4 : 1;
+    for (let s = 0; s < stems; s++) {
+      const a = (s / stems) * Math.PI * 2 + 0.3;
+      const spread = stems > 1 ? 0.18 : 0.0;
+      const pts = [
+        [Math.cos(a) * spread * 0.4, 0, Math.sin(a) * spread * 0.4],
+        [Math.cos(a + 0.7) * (spread + 0.14), h * 0.25, Math.sin(a + 0.7) * (spread + 0.14)],
+        [Math.cos(a - 0.6) * (spread + 0.24), h * 0.52, Math.sin(a - 0.6) * (spread + 0.24)],
+        [Math.cos(a + 0.5) * (spread + 0.34), h * 0.78, Math.sin(a + 0.5) * (spread + 0.34)]
+      ];
+      group.add(createBranch(pts, h * 0.036, h * 0.011, barkMat));
+
+      for (let b = 0; b < 3; b++) {
+        const ba = a + (b - 1) * 0.85;
+        const startY = h * (0.45 + b * 0.14);
+        const subPts = [
+          [Math.cos(a) * (spread + 0.2), startY, Math.sin(a) * (spread + 0.2)],
+          [Math.cos(ba + 0.5) * (spread + 0.48), startY + h * 0.14, Math.sin(ba + 0.5) * (spread + 0.48)],
+          [Math.cos(ba - 0.4) * (spread + 0.62), startY + h * 0.06, Math.sin(ba - 0.4) * (spread + 0.62)]
+        ];
+        group.add(createBranch(subPts, h * 0.016, h * 0.005, barkMat));
+
+        if (showLeaves) {
+          const drape = createFoliageCluster(h * 0.16 * leafScale, leafColor, 1, 1.35);
+          drape.position.set(
+            Math.cos(ba - 0.3) * (spread + 0.58),
+            startY + h * 0.04,
+            Math.sin(ba - 0.3) * (spread + 0.58)
+          );
+          group.add(drape);
+        }
+      }
+    }
+    if (isBlooming && plant.bloomColor) {
+      const catkinMat = new THREE.MeshStandardMaterial({ color: plant.bloomColor, roughness: 0.7 });
+      for (let i = 0; i < 16; i++) {
+        const ang = i * 1.9;
+        const rad = h * (0.14 + (i % 4) * 0.05);
+        const cat = new THREE.Mesh(new THREE.CapsuleGeometry(0.016, 0.045, 3, 5), catkinMat);
+        cat.position.set(Math.cos(ang) * rad, h * (0.5 + (i % 5) * 0.07), Math.sin(ang) * rad);
+        cat.rotation.z = 0.4;
+        group.add(cat);
+      }
+    }
+    return group;
+  }
+
   // --- DISTINCTIVE NON-NATIVE & SPECIALIST SILHOUETTES ---
   if (plant.crownStyle === 'thuja') {
     // Tight columnar evergreen Thuja Smaragd
@@ -693,39 +741,109 @@ export function buildFenceSegmentMesh(fenceDef, p1, p2, height, seasonObj) {
 }
 
 // --- STRUCTURES (INCLUDING KOMPOSTTONNE!) ---
-export function buildStructureMesh(structDef, seasonObj) {
+export function buildStructureMesh(structDef, seasonObj, isNight = false) {
   const group = new THREE.Group();
   const woodMat = new THREE.MeshStandardMaterial({ map: createWoodTexture(structDef.color), roughness: 0.85, flatShading: true });
 
-  if (structDef.id === 'gartenhaus') {
+  if (structDef.id === 'gartenhaus_klein' || structDef.id === 'gartenhaus_gross' || structDef.id === 'gartenhaus') {
+    const isLarge = structDef.id === 'gartenhaus_gross';
     const { width: w, depth: d, height: h } = structDef;
-    const wallH = h * 0.68;
-    const walls = new THREE.Mesh(new THREE.BoxGeometry(w, wallH, d), woodMat);
-    walls.position.y = wallH * 0.5;
+    const bodyD = isLarge ? d * 0.72 : d;
+    const bodyZ = isLarge ? -d * 0.14 : 0;
+    const wallH = h * 0.66;
+
+    const walls = new THREE.Mesh(new THREE.BoxGeometry(w, wallH, bodyD), woodMat);
+    walls.position.set(0, wallH * 0.5, bodyZ);
     walls.castShadow = true;
     walls.receiveShadow = true;
     group.add(walls);
 
-    const door = new THREE.Mesh(new THREE.BoxGeometry(0.85, wallH * 0.82, 0.08), new THREE.MeshStandardMaterial({ color: '#4d3724' }));
-    door.position.set(-0.55, wallH * 0.41, d * 0.5 + 0.02);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.82, wallH * 0.82, 0.08), new THREE.MeshStandardMaterial({ color: '#47311e' }));
+    door.position.set(-w * 0.22, wallH * 0.41, bodyZ + bodyD * 0.5 + 0.02);
     group.add(door);
 
-    const win = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.65, 0.08), new THREE.MeshStandardMaterial({
-      color: '#a8d5e5', emissive: '#f5d27a', emissiveIntensity: 0.25, roughness: 0.2
-    }));
-    win.position.set(0.65, wallH * 0.56, d * 0.5 + 0.02);
-    group.add(win);
+    const winMat = new THREE.MeshStandardMaterial({
+      color: isNight ? '#ffe399' : '#a8d5e5',
+      emissive: '#ffb84d',
+      emissiveIntensity: isNight ? 1.55 : 0.2,
+      roughness: 0.2
+    });
+    const win1 = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.62, 0.08), winMat);
+    win1.position.set(w * 0.22, wallH * 0.56, bodyZ + bodyD * 0.5 + 0.02);
+    group.add(win1);
+
+    if (isLarge) {
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(w, 0.12, d * 0.28), woodMat);
+      deck.position.set(0, 0.06, d * 0.36);
+      deck.receiveShadow = true;
+      group.add(deck);
+
+      [-w * 0.44, 0, w * 0.44].forEach(px => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, wallH, 6), woodMat);
+        post.position.set(px, wallH * 0.5, d * 0.46);
+        post.castShadow = true;
+        group.add(post);
+      });
+
+      const sideWin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.62, 0.72), winMat);
+      sideWin.position.set(w * 0.5 + 0.02, wallH * 0.56, bodyZ);
+      group.add(sideWin);
+    }
 
     const roofColor = seasonObj.snow ? '#dbe8e5' : seasonObj.leafPhase === 'autumn' ? '#9e6b3b' : '#588c43';
     const roofGeo = new THREE.ConeGeometry(Math.max(w, d) * 0.78, h * 0.42, 4);
     roofGeo.rotateY(Math.PI / 4);
     const roof = new THREE.Mesh(roofGeo, new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.9, flatShading: true }));
-    roof.scale.set(w / Math.max(w, d), 1, d / Math.max(w, d));
-    roof.position.y = wallH + h * 0.2;
+    roof.scale.set((w + 0.25) / Math.max(w, d), 1, (d + 0.25) / Math.max(w, d));
+    roof.position.set(0, wallH + h * 0.2, 0);
+    roof.castShadow = true;
+    group.add(roof);
+  } else if (structDef.id === 'lehm_loesswand') {
+    const clayMat = new THREE.MeshStandardMaterial({ color: '#c9975b', roughness: 0.96, flatShading: true });
+    const darkClayMat = new THREE.MeshStandardMaterial({ color: '#9e723e', roughness: 0.98, flatShading: true });
+    const holeMat = new THREE.MeshStandardMaterial({ color: '#2b1e12', roughness: 1 });
+
+    [-0.82, 0.82].forEach(px => {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.45, 0.72), woodMat);
+      post.position.set(px, 0.72, 0);
+      post.castShadow = true;
+      group.add(post);
+    });
+
+    const bankGeo = new THREE.BoxGeometry(1.52, 1.32, 0.62, 6, 6, 3);
+    const pos = bankGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const vy = pos.getY(i), vz = pos.getZ(i), vx = pos.getX(i);
+      const batter = (vy + 0.66) * -0.11;
+      const bump = Math.sin(vx * 7.5 + vy * 6.2) * 0.035;
+      pos.setZ(i, vz + batter + bump);
+    }
+    bankGeo.computeVertexNormals();
+    const bank = new THREE.Mesh(bankGeo, clayMat);
+    bank.position.set(0, 0.68, 0);
+    bank.castShadow = true;
+    bank.receiveShadow = true;
+    group.add(bank);
+
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.16, 0.78), darkClayMat);
+    plinth.position.set(0, 0.08, 0.02);
+    group.add(plinth);
+
+    for (let i = 0; i < 24; i++) {
+      const hx = -0.58 + (i % 6) * 0.23 + ((i * 7) % 3) * 0.03;
+      const hy = 0.28 + Math.floor(i / 6) * 0.24 + (i % 2) * 0.04;
+      const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.06, 6), holeMat);
+      hole.rotation.x = Math.PI / 2;
+      hole.position.set(hx, hy, 0.24 - (hy - 0.68) * 0.11);
+      group.add(hole);
+    }
+
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.08, 1.05), woodMat);
+    roof.position.set(0, 1.44, 0.08);
+    roof.rotation.x = 0.16;
     roof.castShadow = true;
     group.add(roof);
   } else if (structDef.id === 'komposttonne') {
-    // Recognizable dark-green slatted Thermokomposter / Komposttonne with hinged lid & humus flap!
     const binMat = new THREE.MeshStandardMaterial({ color: '#2f4f30', roughness: 0.72, flatShading: true });
     const lidMat = new THREE.MeshStandardMaterial({ color: '#213822', roughness: 0.68, flatShading: true });
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.54, 0.92, 6), binMat);
@@ -733,7 +851,6 @@ export function buildStructureMesh(structDef, seasonObj) {
     body.castShadow = true;
     group.add(body);
 
-    // Slightly ajar lid showing rich compost/clippings inside
     const humus = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.4, 0.08, 6), new THREE.MeshStandardMaterial({ color: '#3b281a', roughness: 1 }));
     humus.position.y = 0.88;
     group.add(humus);
@@ -744,7 +861,6 @@ export function buildStructureMesh(structDef, seasonObj) {
     lid.castShadow = true;
     group.add(lid);
 
-    // Bottom removal hatch
     const hatch = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.24, 0.08), lidMat);
     hatch.position.set(0, 0.16, 0.48);
     group.add(hatch);
@@ -796,9 +912,9 @@ export function buildStructureMesh(structDef, seasonObj) {
     const reeds = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.55, 0.38), new THREE.MeshStandardMaterial({ color: '#d9be7e' }));
     reeds.position.set(0, 1.05, 0);
     group.add(reeds);
-    const clay = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.45, 0.38), new THREE.MeshStandardMaterial({ color: '#b55d3d' }));
-    clay.position.set(0, 0.48, 0);
-    group.add(clay);
+    const hardwood = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.45, 0.38), new THREE.MeshStandardMaterial({ color: '#7a5230' }));
+    hardwood.position.set(0, 0.48, 0);
+    group.add(hardwood);
     const roof = new THREE.Mesh(new THREE.ConeGeometry(0.75, 0.38, 4), new THREE.MeshStandardMaterial({ color: '#4d3c2e' }));
     roof.rotation.y = Math.PI / 4;
     roof.position.y = 1.62;
@@ -837,7 +953,7 @@ export function buildStructureMesh(structDef, seasonObj) {
 export function buildAnimalMesh(fauna, showLabel = true) {
   const group = new THREE.Group();
 
-  if (fauna.type === 'butterfly') {
+  if (fauna.type === 'butterfly' || fauna.type === 'moth') {
     const darkMat = new THREE.MeshStandardMaterial({ color: '#1f1c1a', roughness: 0.7 });
     const thorax = new THREE.Mesh(new THREE.CapsuleGeometry(0.015, 0.04, 4, 6), darkMat);
     thorax.rotation.x = Math.PI / 2;
@@ -1206,6 +1322,78 @@ export function buildAnimalMesh(fauna, showLabel = true) {
       group.add(pivot);
     });
 
+  } else if (fauna.type === 'bat') {
+    const bodyMat = new THREE.MeshStandardMaterial({ color: fauna.bodyColor || '#3d3028', roughness: 0.85 });
+    const wingMat = new THREE.MeshStandardMaterial({ color: fauna.wingColor || '#241c18', side: THREE.DoubleSide, roughness: 0.7 });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.032, 7, 6), bodyMat);
+    body.scale.set(0.85, 0.85, 1.45);
+    group.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 6), bodyMat);
+    head.position.set(0, 0.008, 0.042);
+    group.add(head);
+    [-1, 1].forEach(side => {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.007, 0.022, 4), bodyMat);
+      ear.position.set(side * 0.012, 0.026, 0.042);
+      group.add(ear);
+      const pivot = new THREE.Group();
+      pivot.name = side === -1 ? 'wingL' : 'wingR';
+      const wShape = new THREE.Shape();
+      wShape.moveTo(0, 0);
+      wShape.quadraticCurveTo(side * 0.09, 0.06, side * 0.17, 0.015);
+      wShape.quadraticCurveTo(side * 0.11, -0.02, side * 0.07, -0.045);
+      wShape.quadraticCurveTo(side * 0.035, -0.025, 0, -0.04);
+      wShape.closePath();
+      const wGeo = new THREE.ShapeGeometry(wShape);
+      wGeo.rotateX(-Math.PI / 2);
+      pivot.add(new THREE.Mesh(wGeo, wingMat));
+      group.add(pivot);
+    });
+  } else if (fauna.type === 'firefly') {
+    const bodyMat = new THREE.MeshStandardMaterial({ color: '#2b241d', roughness: 0.7 });
+    const glowMat = new THREE.MeshStandardMaterial({
+      color: fauna.glowColor || '#b8ff3b',
+      emissive: fauna.glowColor || '#b8ff3b',
+      emissiveIntensity: 2.3,
+      roughness: 0.2
+    });
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.045, 4, 6), bodyMat);
+    body.rotation.x = Math.PI / 2;
+    body.position.z = 0.015;
+    group.add(body);
+    const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.024, 7, 7), glowMat);
+    lantern.position.z = -0.024;
+    lantern.name = 'glowOrb';
+    group.add(lantern);
+    const wMat = new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.45, side: THREE.DoubleSide });
+    [-1, 1].forEach(side => {
+      const pivot = new THREE.Group();
+      pivot.name = side === -1 ? 'wingL' : 'wingR';
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(0.055, 0.018), wMat);
+      w.rotation.x = -Math.PI / 2;
+      w.position.set(side * 0.03, 0.012, 0.01);
+      pivot.add(w);
+      group.add(pivot);
+    });
+  } else if (fauna.type === 'frog') {
+    const skinMat = new THREE.MeshStandardMaterial({ color: fauna.bodyColor || '#538c38', roughness: 0.45, flatShading: true });
+    const bellyMat = new THREE.MeshStandardMaterial({ color: '#d8e3b8', roughness: 0.6 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: '#171412' });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 7), skinMat);
+    body.scale.set(1.05, 0.78, 1.25);
+    body.position.y = 0.036;
+    group.add(body);
+    const belly = new THREE.Mesh(new THREE.SphereGeometry(0.04, 7, 6), bellyMat);
+    belly.position.set(0, 0.024, 0.01);
+    group.add(belly);
+    [-1, 1].forEach(side => {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.011, 6, 6), darkMat);
+      eye.position.set(side * 0.022, 0.068, 0.035);
+      group.add(eye);
+      const hind = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.035, 4, 5), skinMat);
+      hind.position.set(side * 0.045, 0.022, -0.032);
+      hind.rotation.set(0.4, 0, -side * 0.45);
+      group.add(hind);
+    });
   } else {
     // Wild bee / Bumblebee with thorax, striped abdomen, eyes & flapping wings
     const s = fauna.type === 'bumblebee' ? 1.45 : 1.05;

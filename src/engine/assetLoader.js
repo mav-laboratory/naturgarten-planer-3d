@@ -15,10 +15,7 @@ class AssetRegistry {
   getTexture(folder, baseName, options = {}) {
     const cleanKey = baseName.toLowerCase();
     const url = `./assets/${folder}/${cleanKey}.png`;
-
-    if (this.cache.has(url)) {
-      return this.cache.get(url);
-    }
+    if (this.cache.has(url)) return this.cache.get(url);
 
     if (!this.pending.has(url)) {
       const p = new Promise((resolve) => {
@@ -49,16 +46,10 @@ class AssetRegistry {
     return null;
   }
 
-  // Automatically resolves seasonal or base PNGs dropped into assets/plants/
-  getCustomPlantCutout(plantId, seasonId, useFolderAssets = false) {
+  getCustomPlantCutout(plantId, seasonId, useFolderAssets = true) {
     if (!useFolderAssets) return null;
     const seasonalKey = `${plantId}_${seasonId}`.toLowerCase();
     return this.getTexture('plants', seasonalKey) || this.getTexture('plants', plantId);
-  }
-
-  getGroundTexture(textureKey, repeat = 0.28, useFolderAssets = false) {
-    if (!useFolderAssets) return null;
-    return this.getTexture('textures', textureKey, { repeat });
   }
 }
 

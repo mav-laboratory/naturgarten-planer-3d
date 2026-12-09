@@ -24,7 +24,8 @@
       "origanum_vulgare"
     ],
     "minMatches": 1,
-    "reason": "Braucht Faulbaum als Raupenfutter und frühe Frühlingsblüher."
+    "reason": "Braucht Faulbaum als Raupenfutter und frühe Frühlingsblüher.",
+    "activity": "day"
   },
   {
     "id": "tagpfauenauge",
@@ -53,7 +54,8 @@
       "knautia_arvensis"
     ],
     "minMatches": 2,
-    "reason": "Nutzt Brennnesseln für Raupen und Dost/Karde/Flockenblume als Nektarbar."
+    "reason": "Nutzt Brennnesseln für Raupen und Dost/Karde/Flockenblume als Nektarbar.",
+    "activity": "day"
   },
   {
     "id": "segelfalter",
@@ -75,7 +77,8 @@
       "salvia_pratensis"
     ],
     "minMatches": 2,
-    "reason": "Seltener Edelfalter an Schlehenhecken und warmen Magersäumen."
+    "reason": "Seltener Edelfalter an Schlehenhecken und warmen Magersäumen.",
+    "activity": "day"
   },
   {
     "id": "mauerbiene",
@@ -95,22 +98,25 @@
       10
     ],
     "requiredPlants": [
-      "caltha_palustris",
-      "cornus_mas",
-      "malus_sylvestris",
       "hedera_arborescens",
-      "echium_vulgare",
-      "leucanthemum_vulgare",
       "amelanchier_ovalis",
       "prunus_avium",
-      "salix_caprea"
+      "leucanthemum_vulgare",
+      "malus_sylvestris",
+      "cornus_mas",
+      "salix_caprea",
+      "echium_vulgare",
+      "caltha_palustris",
+      "salix_matsudana_tortuosa"
     ],
     "requiredTags": [
       "wildbienenhotel",
-      "kiesbeet"
+      "kiesbeet",
+      "lehm_loesswand"
     ],
     "minMatches": 1,
-    "reason": "Bestäubt Obstbäume, Weidenkätzchen, Natternkopf und Strauch-Efeu."
+    "reason": "Bestäubt Obstbäume, Weidenkätzchen, Natternkopf und Strauch-Efeu.",
+    "activity": "day"
   },
   {
     "id": "erdhummel",
@@ -141,7 +147,11 @@
       "lythrum_salicaria"
     ],
     "minMatches": 1,
-    "reason": "Bestäubt Wiesensalbei, Fingerhut, Lavendel und Blutweiderich."
+    "reason": "Bestäubt Wiesensalbei, Fingerhut, Lavendel und Blutweiderich.",
+    "activity": "day",
+    "requiredTags": [
+      "lehm_loesswand"
+    ]
   },
   {
     "id": "scherenbiene",
@@ -164,7 +174,8 @@
       "trockenmauer"
     ],
     "minMatches": 1,
-    "reason": "Spezialisierte Wildbiene, die in Glockenblumen schläft und Nektar sammelt."
+    "reason": "Spezialisierte Wildbiene, die in Glockenblumen schläft und Nektar sammelt.",
+    "activity": "day"
   },
   {
     "id": "stieglitz",
@@ -195,7 +206,8 @@
       "sorbus_aucuparia"
     ],
     "minMatches": 1,
-    "reason": "Spezialisiert auf Samenstände der Wilden Karde, Flockenblume & Birke."
+    "reason": "Spezialisiert auf Samenstände der Wilden Karde, Flockenblume & Birke.",
+    "activity": "day"
   },
   {
     "id": "rotkehlchen",
@@ -233,7 +245,8 @@
       "totholzpyramide"
     ],
     "minMatches": 2,
-    "reason": "Sucht Bodeninsekten an Kompost/Totholz und Deckung in heimischen Hecken."
+    "reason": "Sucht Bodeninsekten an Kompost/Totholz und Deckung in heimischen Hecken.",
+    "activity": "day"
   },
   {
     "id": "blaumeise",
@@ -267,7 +280,8 @@
       "crataegus_monogyna"
     ],
     "minMatches": 2,
-    "reason": "Sucht Raupen in heimischen Laubbäumen (Birke, Linde, Weißdorn, Eberesche)."
+    "reason": "Sucht Raupen in heimischen Laubbäumen (Birke, Linde, Weißdorn, Eberesche).",
+    "activity": "day"
   },
   {
     "id": "neuntoeter",
@@ -289,7 +303,8 @@
       "rosa_canina"
     ],
     "minMatches": 2,
-    "reason": "Charaktervogel strukturreicher Dornenhecken (Schlehe, Weißdorn, Hundsrose)."
+    "reason": "Charaktervogel strukturreicher Dornenhecken (Schlehe, Weißdorn, Hundsrose).",
+    "activity": "day"
   },
   {
     "id": "igel",
@@ -320,7 +335,8 @@
       "staketenzaun"
     ],
     "minMatches": 1,
-    "reason": "Findet Unterschlupf und Insekten an Benjeshecke, Laubhaufen & Kompost."
+    "reason": "Findet Unterschlupf und Insekten an Benjeshecke, Laubhaufen & Kompost.",
+    "activity": "night"
   },
   {
     "id": "eichhoernchen",
@@ -351,7 +367,8 @@
       "quercus_robur"
     ],
     "minMatches": 2,
-    "reason": "Sammelt Haselnüsse und baut seinen Kobel in hohen Bäumen & Eiben."
+    "reason": "Sammelt Haselnüsse und baut seinen Kobel in hohen Bäumen & Eiben.",
+    "activity": "day"
   },
   {
     "id": "libelle",
@@ -375,7 +392,8 @@
       "naturteich"
     ],
     "minMatches": 1,
-    "reason": "Patrouilliert über dem Naturteich und nutzt Blutweiderich als Sitzwarte."
+    "reason": "Patrouilliert über dem Naturteich und nutzt Blutweiderich als Sitzwarte.",
+    "activity": "day"
   },
   {
     "id": "zauneidechse",
@@ -404,6 +422,142 @@
       "kraeuterspirale"
     ],
     "minMatches": 2,
-    "reason": "Sonnt sich auf Trockenmauern/Kiesbeeten und legt Eier im warmen Sandarium."
+    "reason": "Sonnt sich auf Trockenmauern/Kiesbeeten und legt Eier im warmen Sandarium.",
+    "activity": "day"
+  },
+  {
+    "id": "zwergfledermaus",
+    "name": "Zwergfledermaus",
+    "latin": "Pipistrellus pipistrellus",
+    "type": "bat",
+    "activity": "night",
+    "bodyColor": "#4a3b32",
+    "wingColor": "#2b221e",
+    "activeMonths": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "requiredPlants": [
+      "quercus_robur",
+      "salix_caprea",
+      "tilia_cordata",
+      "oenothera_biennis"
+    ],
+    "requiredTags": [
+      "naturteich",
+      "wildstrauchhecke",
+      "benjeshecke"
+    ],
+    "minMatches": 2,
+    "reason": "Jagt in der Dämmerung & Nacht Mücken und Nachtfalter entlang von Hecken und über dem Naturteich."
+  },
+  {
+    "id": "mittlerer_weinschwaermer",
+    "name": "Mittlerer Weinschwärmer",
+    "latin": "Deilephila elpenor",
+    "type": "moth",
+    "activity": "night",
+    "wingColor": "#d95b8e",
+    "spotColor": "#8fa336",
+    "activeMonths": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "requiredPlants": [
+      "oenothera_biennis",
+      "lonicera_periclymenum",
+      "silene_dioica",
+      "lythrum_salicaria",
+      "echium_vulgare"
+    ],
+    "minMatches": 1,
+    "reason": "Schwirrt nachts im Schwirrflug vor duftenden Nachtkerzen, Geißblatt & Lichtnelken."
+  },
+  {
+    "id": "gluehwuermchen",
+    "name": "Großes Glühwürmchen",
+    "latin": "Lampyris noctiluca",
+    "type": "firefly",
+    "activity": "night",
+    "bodyColor": "#3b3228",
+    "glowColor": "#b8ff3b",
+    "activeMonths": [
+      6,
+      7
+    ],
+    "requiredPlants": [
+      "hedera_helix",
+      "urtica_dioica",
+      "rubus_fruticosus"
+    ],
+    "requiredTags": [
+      "benjeshecke",
+      "totholzpyramide",
+      "wildwiese",
+      "trockenmauer"
+    ],
+    "minMatches": 2,
+    "reason": "Leuchtet in warmen Sommernächten an ungemähten Säumen, Trockenmauern und Totholz."
+  },
+  {
+    "id": "pelzbiene",
+    "name": "Frühlings-Pelzbiene",
+    "latin": "Anthophora plumipes",
+    "type": "bee",
+    "activity": "day",
+    "wingColor": "#a87438",
+    "spotColor": "#2b2118",
+    "activeMonths": [
+      3,
+      4,
+      5
+    ],
+    "requiredPlants": [
+      "salix_caprea",
+      "salix_matsudana_tortuosa",
+      "cornus_mas",
+      "salvia_pratensis"
+    ],
+    "requiredTags": [
+      "lehm_loesswand"
+    ],
+    "minMatches": 1,
+    "reason": "Gräbt ihre Brutzellen bevorzugt in sonnige Lehm- und Löss-Steilwände."
+  },
+  {
+    "id": "gruenfrosch",
+    "name": "Teichfrosch / Grasfrosch",
+    "latin": "Rana temporaria",
+    "type": "frog",
+    "activity": "both",
+    "bodyColor": "#538c38",
+    "headColor": "#7ab849",
+    "activeMonths": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "requiredPlants": [
+      "caltha_palustris",
+      "lythrum_salicaria"
+    ],
+    "requiredTags": [
+      "naturteich",
+      "totholzpyramide"
+    ],
+    "minMatches": 1,
+    "reason": "Laicht im flachen Naturteich und überwintert unter feuchtem Totholz & Laub."
   }
 ]

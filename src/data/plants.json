@@ -2401,5 +2401,97 @@
       "Schwebfliegen & Wildbienen"
     ],
     "desc": "Leuchtet im Erst- und Vollfrühling dottergelb am Naturteich-Ufer und versorgt frühe Wildbienen."
+  },
+  {
+    "id": "salix_matsudana_tortuosa",
+    "name": "Korkenzieherweide (Mehrstämmig)",
+    "latin": "Salix matsudana 'Tortuosa'",
+    "origin": "nicht-heimisch",
+    "category": "tree",
+    "light": [
+      "sonnig",
+      "halbschattig"
+    ],
+    "defaultHeight": 5.2,
+    "minHeight": 2.2,
+    "maxHeight": 8.0,
+    "nurseryForms": [
+      {
+        "id": "mehrstaemmig",
+        "label": "Großer mehrstämmiger Solitärbaum"
+      },
+      {
+        "id": "hochstamm",
+        "label": "Einstämmiger Hochstamm"
+      }
+    ],
+    "bloomMonths": [
+      3,
+      4
+    ],
+    "bloomColor": "#dfe68a",
+    "fruitMonths": [],
+    "fruitColor": null,
+    "foliageSummer": "#649647",
+    "foliageAutumn": "#dbb63b",
+    "evergreen": false,
+    "winterStanding": true,
+    "crownStyle": "corkscrew_willow",
+    "barkColor": "#7a6842",
+    "ecoScore": 8,
+    "ecoTags": [
+      "Frühe Weidenkätzchen",
+      "Skulpturale Drehwuchs-Äste",
+      "Herkunft: Ostasien (Zuchtform)"
+    ],
+    "desc": "Malerischer, großwüchsiger Baum mit schraubenförmig gedrehten Zweigen; bietet im Vorfrühling frühe Pollenkätzchen, erreicht aber nicht die Artenfülle heimischer Sal- oder Silberweiden."
+  },
+  {
+    "id": "oenothera_biennis",
+    "name": "Gewöhnliche Nachtkerze",
+    "latin": "Oenothera biennis",
+    "origin": "heimisch",
+    "category": "perennial",
+    "light": [
+      "sonnig"
+    ],
+    "defaultHeight": 1.2,
+    "minHeight": 0.6,
+    "maxHeight": 1.8,
+    "nurseryForms": [
+      {
+        "id": "horst",
+        "label": "Blüten-Horst (zweijährig)"
+      },
+      {
+        "id": "staude",
+        "label": "Einzelpflanze"
+      }
+    ],
+    "bloomMonths": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "bloomColor": "#fff259",
+    "fruitMonths": [
+      10,
+      11
+    ],
+    "fruitColor": "#7d6844",
+    "foliageSummer": "#4f7a3e",
+    "foliageAutumn": "#8f6f3b",
+    "evergreen": false,
+    "winterStanding": true,
+    "crownStyle": "digitalis",
+    "barkColor": "#5c6e46",
+    "ecoScore": 15,
+    "ecoTags": [
+      "🌙 Nachtfalter-Magnet",
+      "Abend-Blütenöffnung",
+      "Stieglitz-Wintersamen"
+    ],
+    "desc": "Öffnet ihre leuchtend gelben, duftenden Blüten erst in der Abenddämmerung – unverzichtbare Nektarquelle für Nachtfalter und Schwärmer."
   }
 ]
