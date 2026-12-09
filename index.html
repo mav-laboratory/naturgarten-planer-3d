@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Naturgarten-Planer 3D – Die beste Saatmischung wächst wild</title>
+  <title>Naturgarten-Planer 3D – Rewild your garden</title>
   <link rel="stylesheet" href="./src/styles/main.css" />
   <script type="importmap">
     {
@@ -28,23 +28,12 @@
         </div>
         <div class="brand-copy">
           <h1>Naturgarten-Planer <span class="badge-3d">3D</span></h1>
-          <span class="motto">„Die beste Saatmischung wächst wild“</span>
-        </div>
-      </div>
-
-      <div class="phenology-bar">
-        <div class="phenology-top">
-          <strong id="season-name">☀️ Hochsommer (Juni–Juli)</strong>
-          <span id="season-indicator" class="season-ind">Zeiger: Sommerlinde & Wilde Karde</span>
-        </div>
-        <div class="phenology-slider-row">
-          <button id="btn-season-prev" class="btn-tiny" title="Vorherige Phase">◀</button>
-          <input type="range" id="season-slider" min="0" max="9" step="1" value="4" />
-          <button id="btn-season-next" class="btn-tiny" title="Nächste Phase">▶</button>
+          <span class="motto">„Rewild your garden“</span>
         </div>
       </div>
 
       <div class="actions">
+        <button id="btn-toggle-season-drawer" class="btn-ghost active-btn" title="Jahreszeiten-Leiste ein- oder ausklappen">🗓️ Saison</button>
         <button id="btn-toggle-time" class="btn-ghost" title="Zwischen Tag- und Nacht-Ansicht wechseln (inkl. Nachtfalter, Fledermäuse & Glühwürmchen)">☀️ Tag</button>
         <select id="select-weather" class="header-select" title="Wetter & Atmosphäre wählen">
           <option value="clear">🌤️ Klar / Sonne</option>
@@ -138,20 +127,36 @@
 
         <!-- TAB 2: FENCES & HEDGES -->
         <section class="tab-panel" id="panel-fences">
-          <p class="panel-hint">Start- und Endpunkte im Garten anklicken, um Hecken, Trockenmauern oder Zäune zu ziehen (Rechtsklick/ESC beendet).</p>
-          <div class="nursery-box">
+          <div class="nursery-box focus-card" id="selected-fence-box">
+            <div class="focus-card-row">
+              <div class="focus-icon-wrap" id="selected-fence-icon">🌿</div>
+              <div>
+                <span class="focus-kicker">Aktives Saum-Element</span>
+                <strong id="selected-fence-name">Benjeshecke (Totholzhecke)</strong>
+                <p class="plant-desc" id="selected-fence-desc"></p>
+              </div>
+            </div>
             <label>
               Höhe: <strong id="fence-height-val">1.4 m</strong>
               <input type="range" id="fence-height" min="0.5" max="2.5" step="0.1" value="1.4" />
             </label>
           </div>
+          <p class="panel-hint">Start- und Endpunkte im Garten anklicken, um Hecken, Trockenmauern oder Zäune zu ziehen (Rechtsklick/ESC beendet).</p>
           <div class="item-grid" id="fence-list"></div>
         </section>
 
         <!-- TAB 3: STRUCTURES & ZONES -->
         <section class="tab-panel" id="panel-structures">
           <h3 class="subhead">Kleinstrukturen & Garten</h3>
-          <div class="nursery-box">
+          <div class="nursery-box focus-card" id="selected-struct-box">
+            <div class="focus-card-row">
+              <div class="focus-icon-wrap" id="selected-struct-icon">🏡</div>
+              <div>
+                <span class="focus-kicker">Ausgewähltes Objekt</span>
+                <strong id="selected-struct-name">Gartenhaus Kompakt</strong>
+                <p class="plant-desc" id="selected-struct-desc"></p>
+              </div>
+            </div>
             <label>
               Ausrichtung: <strong id="struct-rot-val">0°</strong>
               <input type="range" id="struct-rot" min="0" max="345" step="15" value="0" />
@@ -209,6 +214,19 @@
 
       <main class="viewport-wrap">
         <canvas id="three-canvas"></canvas>
+
+        <div class="phenology-floating" id="phenology-drawer">
+          <div class="phenology-top">
+            <strong id="season-name">☀️ Hochsommer (Juni–Juli)</strong>
+            <button id="btn-collapse-season" class="btn-icon-mini" title="Jahreszeiten-Leiste einklappen">✕</button>
+          </div>
+          <span id="season-indicator" class="season-ind">Zeiger: Sommerlinde & Wilde Karde</span>
+          <div class="phenology-slider-row">
+            <button id="btn-season-prev" class="btn-tiny" title="Vorherige Phase">◀</button>
+            <input type="range" id="season-slider" min="0" max="9" step="1" value="4" />
+            <button id="btn-season-next" class="btn-tiny" title="Nächste Phase">▶</button>
+          </div>
+        </div>
 
         <div id="plot-editor-bar" class="floating-banner hidden">
           <span>📐 <strong>Grundriss:</strong> Gelbe Ecken ziehen · Blaue (+) Punkte teilen Kanten · Rechtsklick löscht Ecke</span>

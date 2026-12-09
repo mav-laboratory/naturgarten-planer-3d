@@ -31,7 +31,7 @@ const state = {
   toolMode: 'place', // 'place' | 'select' | 'zone' | 'erase-zone' | 'plot-edit'
   showFaunaLabels: true,
 
-  useFolderAssets: true,
+  useFolderAssets: false,
   timeOfDay: 'day',
   weather: 'clear',
   selectedPlantId: '',
@@ -387,6 +387,731 @@ function updateSelectionRing() {
 
 // --- ECOLOGY & FAUNA ENGINE ---
 let activeFaunaAgents = [];
+
+function updateEcologyAndFauna() {
+  const sObj = currentSeason();
+  const plantIds = new Set(state.placedPlants.map(p => p.plantId));
+  const tagIds = new Set([
+    ...state.placedFences.map(f => f.fenceId),
+    ...state.placedStructures.map(s => s.structId),
+    ...state.placedZones.map(z => z.zoneId)
+  ]);
+
+  let score = 0;
+  let invasiveList = [];
+  state.placedPlants.forEach(p => {
+    const d = PLANTS.find(x => x.id === p.plantId);
+    if (d) {
+      score += d.ecoScore;
+      if (d.origin === 'invasiv' && !invasiveList.includes(d.name)) invasiveList.push(d.name);
+    }
+  });
+  state.placedFences.forEach(f => {
+    const d = FENCES.find(x => x.id === f.fenceId);
+    if (d) score += d.ecoScore;
+  });
+  state.placedStructures.forEach(s => {
+    const d = STRUCTURES.find(x => x.id === s.structId);
+    if (d) score += d.ecoScore;
+  });
+  new Set(state.placedZones.map(z => z.zoneId)).forEach(zid => {
+    const d = GROUND_ZONES.find(x => x.id === zid);
+    if (d) score += d.ecoScore * 2;
+  });
+
+  const warnBox = document.getElementById('invasive-warning');
+  if (invasiveList.length > 0) {
+    warnBox.classList.remove('hidden');
+    warnBox.innerHTML = `🚨 <strong>Invasive Arten im Garten:</strong> ${invasiveList.join(', ')}. Diese verdrängen heimische Flora und senken deinen Öko-Score.`;
+  } else {
+    warnBox.classList.add('hidden');
+  }
+
+  document.getElementById('bio-score').textContent = Math.max(0, score);
+  const rankEl = document.getElementById('bio-rank');
+  const sumEl = document.getElementById('bio-summary');
+  if (score <= 5) {
+    rankEl.textContent = 'Konventioneller Ziergarten';
+    sumEl.textContent = 'Kaum Nahrung für heimische Spezialisten. Ergänze heimische Wildsträucher & Stauden.';
+  } else if (score < 55) {
+    rankEl.textContent = 'Naturgarten-Start';
+    sumEl.textContent = 'Erste Lebensräume stehen! Kombiniere Gehölze, Kompost/Totholz und offene Blüten.';
+  } else if (score < 120) {
+    rankEl.textContent = 'Artenreiches Biotop';
+    sumEl.textContent = 'Starke Vernetzung: Schmetterlinge, Wildbienen und Gartenvögel finden Nahrung & Schutz.';
+  } else {
+    rankEl.textContent = 'Ökologisches Vorzeige-Refugium';
+    sumEl.textContent = 'Herausragende Strukturvielfalt durch alle 10 phänologischen Jahreszeiten!';
+  }
+
+  faunaGroup.clear();
+  activeFaunaAgents = [];
+  const listEl = document.getElementById('animal-list');
+  listEl.innerHTML = '';
+  let presentCount = 0;
+
+  FAUNA.forEach(f => {
+    const plantMatches = (f.requiredPlants || []).filter(pid => plantIds.has(pid));
+    const tagMatches = (f.requiredTags || []).filter(tid => tagIds.has(tid));
+    const totalMatches = plantMatches.length + tagMatches.length;
+    const seasonOk = (f.activeMonths || []).some(m => sObj.months.includes(m));
+    const act = f.activity || 'day';
+    const timeOk = state.timeOfDay === 'night'
+      ? (act === 'night' || act === 'both')
+      : (act === 'day' || act === 'both');
+    const rainOk = state.weather !== 'rain' || f.type === 'frog' || f.type === 'hedgehog';
+    const unlocked = totalMatches >= f.minMatches && seasonOk && timeOk && rainOk;
+
+    if (unlocked) {
+      presentCount++;
+      const anchors = [];
+      state.placedPlants.forEach(p => {
+        if ((f.requiredPlants || []).includes(p.plantId)) anchors.push({ x: p.x, y: p.height * 0.75, z: p.z });
+      });
+      state.placedStructures.forEach(s => {
+        if ((f.requiredTags || []).includes(s.structId)) anchors.push({ x: s.x, y: 0.45, z: s.z });
+      });
+      state.placedZones.forEach(z => {
+        if ((f.requiredTags || []).includes(z.zoneId)) anchors.push({ x: z.x, y: 0.35, z: z.z });
+      });
+      if (anchors.length === 0) anchors.push({ x: 0, y: 0.8, z: 0 });
+
+      const spawnCount = Math.min(3, Math.max(1, totalMatches));
+      for (let i = 0; i < spawnCount; i++) {
+        const anchor = anchors[i % anchors.length];
+        const mesh = buildAnimalMesh(f, state.showFaunaLabels && i === 0);
+        const isGround = f.type === 'hedgehog' || f.type === 'lizard' || f.type === 'squirrel' || f.type === 'frog';
+        const startY = isGround ? 0.015 : Math.max(0.45, anchor.y + 0.3);
+        const startAngle = Math.random() * Math.PI * 2;
+        const startDist = 0.4 + Math.random() * 0.9;
+        const sx = anchor.x + Math.cos(startAngle) * startDist;
+        const sz = anchor.z + Math.sin(startAngle) * startDist;
+        mesh.position.set(sx, startY, sz);
+        faunaGroup.add(mesh);
+
+        // Build multiple waypoints around matching plants/structures so movement looks purposeful
+        const waypoints = [
+          { x: sx, y: startY, z: sz },
+          ...anchors.map(a => ({
+            x: a.x + (Math.random() - 0.5) * 1.3,
+            y: isGround ? 0.015 : Math.max(0.45, a.y + 0.25 + Math.random() * 0.35),
+            z: a.z + (Math.random() - 0.5) * 1.3
+          })),
+          {
+            x: anchor.x + (Math.random() - 0.5) * 1.8,
+            y: startY,
+            z: anchor.z + (Math.random() - 0.5) * 1.8
+          }
+        ];
+
+        activeFaunaAgents.push({
+          mesh,
+          type: f.type,
+          anchor,
+          waypoints,
+          wpIndex: 1 % waypoints.length,
+          pauseTimer: Math.random() * 1.8,
+          gaitPhase: Math.random() * Math.PI * 2,
+          phase: Math.random() * Math.PI * 2,
+          baseSpeed:
+            f.type === 'hedgehog' ? 0.32 :
+            f.type === 'lizard' ? 0.78 :
+            f.type === 'bird' ? 1.15 :
+            f.type === 'dragonfly' ? 1.55 : 0.92
+        });
+      }
+    }
+
+    const card = document.createElement('div');
+    card.className = `animal-card ${unlocked ? '' : 'locked'}`;
+    card.innerHTML = `
+      <div class="animal-card-header">
+        <div class="animal-title-wrap">
+          <img class="fauna-thumb" src="./assets/fauna/${f.id}.png" alt="${f.name}" onerror="this.style.display='none'" />
+          <span>${unlocked ? '✅' : '🔒'} ${f.name}</span>
+        </div>
+        <small><em>${f.latin}</em></small>
+      </div>
+      <p>${unlocked ? f.reason : (!seasonOk && totalMatches >= f.minMatches
+        ? 'In dieser phänologischen Phase in Winterruhe / inaktiv.'
+        : (!timeOk && totalMatches >= f.minMatches
+          ? (act === 'night' ? '🌙 Nachtaktiv – schalte oben auf „Nacht“, um diese Art zu beobachten.' : '☀️ Tagaktiv – ruht nachts im Versteck.')
+          : (!rainOk && totalMatches >= f.minMatches ? '🌧️ Sucht bei Regen Unterschlupf im dichten Laub & Gehölz.' : f.reason)))}</p>
+    `;
+    listEl.appendChild(card);
+  });
+
+  document.getElementById('animal-count').textContent = presentCount;
+}
+
+// --- RAYCASTING, DRAG-MOVE, ZONE ERASER & PLOT EDITING ---
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+
+let isDraggingZone = false;
+let lastZoneDrop = null;
+let draggingEntity = null; // { uid, kind, offsetX, offsetZ }
+let draggingPlotCornerIdx = null;
+
+function setPointer(e) {
+  const rect = canvas.getBoundingClientRect();
+  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+}
+
+function getGroundHit(e, allowOutsidePlot = false) {
+  setPointer(e);
+  if (!allowOutsidePlot && plotMesh) {
+    const hits = raycaster.intersectObject(plotMesh);
+    if (hits.length > 0) return hits[0].point;
+    return null;
+  }
+  const target = new THREE.Vector3();
+  return raycaster.ray.intersectPlane(dragPlane, target) ? target : null;
+}
+
+function getHitFromGroup(e, group) {
+  setPointer(e);
+  const hits = raycaster.intersectObjects(group.children, true);
+  if (hits.length === 0) return null;
+  let obj = hits[0].object;
+  while (obj.parent && obj.parent !== group) obj = obj.parent;
+  return obj;
+}
+
+function updateHoverPreview(pt) {
+  previewGroup.clear();
+  if (!pt || state.toolMode !== 'place') return;
+  const sObj = currentSeason();
+
+  if (state.activeTab === 'plants') {
+    const def = PLANTS.find(p => p.id === state.selectedPlantId);
+    const ghost = buildPlantMesh(def, state.nurseryForm, state.nurseryHeight, sObj, state.useFolderAssets);
+    ghost.position.set(pt.x, 0, pt.z);
+    ghost.rotation.y = THREE.MathUtils.degToRad(state.placementRot);
+    ghost.traverse(c => {
+      if (c.isMesh) {
+        c.material = c.material.clone();
+        c.material.transparent = true;
+        c.material.opacity = 0.56;
+      }
+    });
+    previewGroup.add(ghost);
+  } else if (state.activeTab === 'structures') {
+    const def = STRUCTURES.find(s => s.id === state.selectedStructId);
+    const ghost = buildStructureMesh(def, sObj, state.timeOfDay === 'night');
+    ghost.position.set(pt.x, 0, pt.z);
+    ghost.rotation.y = THREE.MathUtils.degToRad(state.structRot);
+    ghost.traverse(c => {
+      if (c.isMesh) {
+        c.material = c.material.clone();
+        c.material.transparent = true;
+        c.material.opacity = 0.56;
+      }
+    });
+    previewGroup.add(ghost);
+  } else if (state.activeTab === 'fences' && state.fenceStartPoint) {
+    const def = FENCES.find(f => f.id === state.selectedFenceId);
+    const ghost = buildFenceSegmentMesh(def, state.fenceStartPoint, pt, state.fenceHeight, sObj);
+    previewGroup.add(ghost);
+  }
+}
+
+canvas.addEventListener('pointermove', e => {
+  // 1. Dragging a Plot Corner Vertex
+  if (draggingPlotCornerIdx !== null) {
+    const pt = getGroundHit(e, true);
+    if (pt) {
+      state.plotPoints[draggingPlotCornerIdx].x = Math.max(-24, Math.min(24, Math.round(pt.x * 2) / 2));
+      state.plotPoints[draggingPlotCornerIdx].z = Math.max(-24, Math.min(24, Math.round(pt.z * 2) / 2));
+      rebuildPlotGeometry();
+    }
+    return;
+  }
+
+  // 2. Dragging a Selected Object (Plant, Structure, or Zone!)
+  if (draggingEntity) {
+    const pt = getGroundHit(e, true);
+    if (pt) {
+      const nx = pt.x + draggingEntity.offsetX;
+      const nz = pt.z + draggingEntity.offsetZ;
+      const targetList =
+        draggingEntity.kind === 'plant' ? state.placedPlants :
+        draggingEntity.kind === 'structure' ? state.placedStructures :
+        draggingEntity.kind === 'zone' ? state.placedZones : null;
+      const item = targetList?.find(x => x.uid === draggingEntity.uid);
+      if (item) {
+        item.x = nx;
+        item.z = nz;
+        const container = draggingEntity.kind === 'zone' ? zonesGroup : entitiesGroup;
+        const mesh = container.children.find(c => c.userData.uid === draggingEntity.uid);
+        if (mesh) mesh.position.set(nx, 0, nz);
+        updateSelectionRing();
+      }
+    }
+    return;
+  }
+
+  // 3. Painting or Erasing Ground Zones while holding left mouse
+  if (isDraggingZone) {
+    const pt = getGroundHit(e, false);
+    if (pt && state.toolMode === 'zone') {
+      if (!lastZoneDrop || pt.distanceTo(lastZoneDrop) > 0.7) {
+        paintZoneAt(pt);
+        lastZoneDrop = pt.clone();
+      }
+    } else if (state.toolMode === 'erase-zone') {
+      eraseZoneAtPointer(e);
+    }
+    return;
+  }
+
+  const pt = getGroundHit(e, false);
+  updateHoverPreview(pt);
+});
+
+canvas.addEventListener('pointerdown', e => {
+  // Right-click handling
+  if (e.button === 2) {
+    if (state.toolMode === 'plot-edit' && state.plotPoints.length > 3) {
+      const h = getHitFromGroup(e, plotHandlesGroup);
+      if (h && h.userData.handleType === 'corner') {
+        state.plotPoints.splice(h.userData.index, 1);
+        rebuildPlotGeometry();
+        return;
+      }
+    }
+    if (state.fenceStartPoint) {
+      state.fenceStartPoint = null;
+      startMarker.visible = false;
+      previewGroup.clear();
+    }
+    return;
+  }
+  if (e.button !== 0) return;
+
+  // PLOT EDIT MODE
+  if (state.toolMode === 'plot-edit') {
+    const h = getHitFromGroup(e, plotHandlesGroup);
+    if (h) {
+      if (h.userData.handleType === 'corner') {
+        draggingPlotCornerIdx = h.userData.index;
+      } else if (h.userData.handleType === 'midpoint') {
+        const idx = h.userData.afterIndex;
+        const p1 = state.plotPoints[idx];
+        const p2 = state.plotPoints[(idx + 1) % state.plotPoints.length];
+        state.plotPoints.splice(idx + 1, 0, { x: (p1.x + p2.x) * 0.5, z: (p1.z + p2.z) * 0.5 });
+        draggingPlotCornerIdx = idx + 1;
+        rebuildPlotGeometry();
+      }
+    }
+    return;
+  }
+
+  // ZONE ERASER MODE
+  if (state.toolMode === 'erase-zone') {
+    isDraggingZone = true;
+    eraseZoneAtPointer(e);
+    return;
+  }
+
+  // SELECT & DRAG-MOVE MODE
+  if (state.toolMode === 'select') {
+    const hitEntity = getHitFromGroup(e, entitiesGroup);
+    const hitZone = !hitEntity ? getHitFromGroup(e, zonesGroup) : null;
+    const hitObj = hitEntity || hitZone;
+
+    if (hitObj && hitObj.userData?.uid) {
+      selectEntity(hitObj.userData.uid, hitObj.userData.kind, hitObj.userData.label);
+      if (hitObj.userData.kind !== 'fence') {
+        const pt = getGroundHit(e, true);
+        if (pt) {
+          draggingEntity = {
+            uid: hitObj.userData.uid,
+            kind: hitObj.userData.kind,
+            offsetX: hitObj.position.x - pt.x,
+            offsetZ: hitObj.position.z - pt.z
+          };
+        }
+      }
+    } else {
+      clearSelection();
+    }
+    return;
+  }
+
+  // PLACEMENT & ZONE PAINTING
+  const pt = getGroundHit(e, false);
+  if (!pt) return;
+
+  if (state.toolMode === 'zone') {
+    isDraggingZone = true;
+    lastZoneDrop = pt.clone();
+    paintZoneAt(pt);
+    return;
+  }
+
+  if (state.activeTab === 'plants') {
+    const def = PLANTS.find(p => p.id === state.selectedPlantId);
+    state.placedPlants.push({
+      uid: 'pl_' + Date.now() + Math.random(),
+      plantId: def.id,
+      nurseryForm: state.nurseryForm,
+      height: state.nurseryHeight,
+      x: pt.x, z: pt.z,
+      rotation: THREE.MathUtils.degToRad(state.placementRot)
+    });
+    rebuildAllMeshes();
+  } else if (state.activeTab === 'structures') {
+    const def = STRUCTURES.find(s => s.id === state.selectedStructId);
+    state.placedStructures.push({
+      uid: 'st_' + Date.now() + Math.random(),
+      structId: def.id,
+      x: pt.x, z: pt.z,
+      rotation: THREE.MathUtils.degToRad(state.structRot)
+    });
+    rebuildAllMeshes();
+  } else if (state.activeTab === 'fences') {
+    if (!state.fenceStartPoint) {
+      state.fenceStartPoint = { x: pt.x, z: pt.z };
+      startMarker.position.set(pt.x, 0.3, pt.z);
+      startMarker.visible = true;
+    } else {
+      const def = FENCES.find(f => f.id === state.selectedFenceId);
+      state.placedFences.push({
+        uid: 'fn_' + Date.now() + Math.random(),
+        fenceId: def.id,
+        p1: { ...state.fenceStartPoint },
+        p2: { x: pt.x, z: pt.z },
+        height: state.fenceHeight
+      });
+      state.fenceStartPoint = { x: pt.x, z: pt.z };
+      startMarker.position.set(pt.x, 0.3, pt.z);
+      rebuildAllMeshes();
+    }
+  }
+});
+
+window.addEventListener('pointerup', () => {
+  isDraggingZone = false;
+  if (draggingEntity) {
+    draggingEntity = null;
+    updateEcologyAndFauna();
+  }
+  draggingPlotCornerIdx = null;
+});
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    state.fenceStartPoint = null;
+    startMarker.visible = false;
+    previewGroup.clear();
+    clearSelection();
+    if (state.toolMode === 'plot-edit') exitPlotEditMode();
+  } else if (e.key.toLowerCase() === 'r') {
+    state.placementRot = (state.placementRot + 45) % 360;
+    state.structRot = (state.structRot + 45) % 360;
+    document.getElementById('placement-rot').value = state.placementRot;
+    document.getElementById('placement-rot-val').textContent = state.placementRot + '°';
+    document.getElementById('struct-rot').value = state.structRot;
+    document.getElementById('struct-rot-val').textContent = state.structRot + '°';
+  } else if ((e.key === 'Delete' || e.key === 'Backspace') && state.selectedEntityUid) {
+    deleteSelectedEntity();
+  }
+});
+
+function paintZoneAt(pt) {
+  const def = GROUND_ZONES.find(z => z.id === state.selectedZoneId);
+  if (!def) return;
+  state.placedZones.push({
+    uid: 'zn_' + Date.now() + Math.random(),
+    zoneId: def.id,
+    x: pt.x, z: pt.z,
+    radius: state.zoneRadius
+  });
+  rebuildAllMeshes();
+}
+
+function eraseZoneAtPointer(e) {
+  const hitZone = getHitFromGroup(e, zonesGroup);
+  if (hitZone && hitZone.userData?.uid) {
+    state.placedZones = state.placedZones.filter(z => z.uid !== hitZone.userData.uid);
+    if (state.selectedEntityUid === hitZone.userData.uid) clearSelection();
+    rebuildAllMeshes();
+  }
+}
+
+function selectEntity(uid, kind, label) {
+  state.selectedEntityUid = uid;
+  state.selectedEntityKind = kind;
+  document.getElementById('inspector-bar').classList.remove('hidden');
+  document.getElementById('inspector-title').textContent = `Ausgewählt: ${label}`;
+  document.getElementById('btn-rotate-selected').style.display = (kind === 'plant' || kind === 'structure') ? 'inline-block' : 'none';
+  updateSelectionRing();
+}
+
+function clearSelection() {
+  state.selectedEntityUid = null;
+  state.selectedEntityKind = null;
+  document.getElementById('inspector-bar').classList.add('hidden');
+  selectionRing.visible = false;
+}
+
+function deleteSelectedEntity() {
+  if (!state.selectedEntityUid) return;
+  const uid = state.selectedEntityUid;
+  state.placedPlants = state.placedPlants.filter(x => x.uid !== uid);
+  state.placedFences = state.placedFences.filter(x => x.uid !== uid);
+  state.placedStructures = state.placedStructures.filter(x => x.uid !== uid);
+  state.placedZones = state.placedZones.filter(x => x.uid !== uid);
+  clearSelection();
+  rebuildAllMeshes();
+}
+
+// --- UI RENDERING & EVENTS ---
+function setToolMode(mode, labelText) {
+  state.toolMode = mode;
+  state.fenceStartPoint = null;
+  startMarker.visible = false;
+  previewGroup.clear();
+
+  const statusBar = document.getElementById('tool-status');
+  statusBar.classList.toggle('select-active', mode === 'select');
+  statusBar.classList.toggle('eraser-active', mode === 'erase-zone');
+  document.getElementById('tool-status-text').textContent = labelText;
+
+  document.getElementById('btn-zone-eraser').classList.toggle('active-btn', mode === 'erase-zone');
+  document.getElementById('btn-plot-mode').classList.toggle('active-btn', mode === 'plot-edit');
+  document.getElementById('plot-editor-bar').classList.toggle('hidden', mode !== 'plot-edit');
+  rebuildPlotGeometry();
+}
+
+function exitPlotEditMode() {
+  setToolMode('place', 'Modus: Objekt platzieren');
+}
+
+function originLabel(origin) {
+  if (origin === 'heimisch') return 'Heimisch';
+  if (origin === 'invasiv') return 'Invasiv!';
+  return 'Nicht heimisch';
+}
+
+const FENCE_ICONS = {
+  benjeshecke: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="#b5895a" stroke-width="2.2" stroke-linecap="round"><path d="M5 29V9M31 29V9M18 29V11"/><path d="M3 14l30 3M3 20l30-2M3 25l30 2"/><circle cx="11" cy="12" r="2.2" fill="#7da868" stroke="none"/><circle cx="25" cy="18" r="2.4" fill="#7da868" stroke="none"/></svg>`,
+  wildstrauchhecke: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none"><circle cx="11" cy="21" r="7" fill="#4f823b"/><circle cx="24" cy="20" r="8" fill="#5e9646"/><circle cx="17" cy="14" r="7.5" fill="#74ad58"/><circle cx="13" cy="14" r="1.8" fill="#e05a5a"/><circle cx="24" cy="17" r="1.8" fill="#e05a5a"/><circle cx="19" cy="22" r="1.8" fill="#f2d16b"/></svg>`,
+  trockenmauer: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none"><rect x="4" y="23" width="12" height="6" rx="2" fill="#8e928f"/><rect x="18" y="23" width="14" height="6" rx="2" fill="#787c79"/><rect x="6" y="16" width="15" height="6" rx="2" fill="#9ea39f"/><rect x="23" y="16" width="9" height="6" rx="2" fill="#858986"/><rect x="4" y="9" width="10" height="6" rx="2" fill="#858986"/><rect x="16" y="9" width="14" height="6" rx="2" fill="#9ea39f"/><circle cx="21" cy="15" r="2.2" fill="#6aa34e"/></svg>`,
+  staketenzaun: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="#c49a66" stroke-width="2.2" stroke-linecap="round"><path d="M7 29V11l2-3 2 3v18M16 29V11l2-3 2 3v18M25 29V11l2-3 2 3v18"/><path d="M4 16h28M4 23h28" stroke="#9e7646" stroke-width="1.8"/></svg>`,
+  flechtzaun: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="#a67444" stroke-width="2"><rect x="5" y="9" width="26" height="20" rx="2" stroke="#7d542f"/><path d="M5 14c7-2 19 2 26 0M5 19c7 2 19-2 26 0M5 24c7-2 19 2 26 0"/></svg>`,
+  eibenhecke: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none"><rect x="5" y="10" width="26" height="19" rx="4" fill="#2a4f2d" stroke="#427345" stroke-width="1.5"/><circle cx="12" cy="16" r="1.6" fill="#d94848"/><circle cx="23" cy="21" r="1.6" fill="#d94848"/></svg>`,
+  jaegerzaun_offen: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="#8c6844" stroke-width="2.2" stroke-linecap="round"><path d="M6 28L22 10M14 28L30 10M22 28L6 10M30 28L14 10"/></svg>`
+};
+
+const STRUCT_ICONS = {
+  gartenhaus_klein: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none"><path d="M6 17L18 8l12 9" stroke="#5d9446" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="16" width="18" height="13" rx="1.5" fill="#9c7248"/><rect x="12" y="20" width="5" height="9" fill="#4f3620"/><rect x="20" y="19" width="4.5" height="4.5" fill="#ffe18c"/></svg>`,
+  gartenhaus_gross: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none"><path d="M3 16L18 7l15 9" stroke="#5d9446" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="5" y="15" width="18" height="14" rx="1.5" fill="#8a623c"/><path d="M23 15h8v14h-2V17h-6z" fill="#b38659"/><rect x="8" y="20" width="5" height="9" fill="#47301b"/><rect x="15" y="19" width="5" height="4.5" fill="#ffe18c"/></svg>`,
+  lehm_loesswand: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none"><path d="M5 10h26" stroke="#7d5836" stroke-width="2.6" stroke-linecap="round"/><path d="M8 10h20l2 19H6l2-19z" fill="#c9965b"/><circle cx="13" cy="16" r="1.4" fill="#3a2818"/><circle cx="19" cy="15" r="1.4" fill="#3a2818"/><circle cx="24" cy="17" r="1.4" fill="#3a2818"/><circle cx="12" cy="22" r="1.4" fill="#3a2818"/><circle cx="18" cy="23" r="1.4" fill="#3a2818"/><circle cx="23" cy="24" r="1.4" fill="#3a2818"/></svg>`,
+  wildbienenhotel: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none"><path d="M8 14L18 6l10 8" stroke="#634832" stroke-width="2.5" stroke-linecap="round"/><rect x="10" y="13" width="16" height="16" rx="1.5" fill="#b88a50"/><rect x="12" y="15" width="12" height="5" fill="#e6cf8e"/><rect x="12" y="22" width="12" height="5" fill="#7c5230"/></svg>`,
+  totholzpyramide: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="#6e5138" stroke-width="2.8" stroke-linecap="round"><path d="M8 28L20 10M28 28L15 11M11 28L25 14M6 26h24"/><circle cx="24" cy="25" r="3" fill="#689948" stroke="none"/></svg>`,
+  kraeuterspirale: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none"><path d="M18 18c2 0 3 2 2 4-2 3-7 3-9 0-3-4-2-10 3-13 6-4 14-2 17 5 3 7-1 15-9 17" stroke="#969a97" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="17" r="3" fill="#63a349"/><circle cx="12" cy="22" r="2.4" fill="#78b85c"/><circle cx="24" cy="13" r="2.4" fill="#548f3d"/></svg>`,
+  komposttonne: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none"><path d="M10 12h16l2 17H8l2-17z" fill="#365c35"/><path d="M8 11l18-3" stroke="#244023" stroke-width="2.8" stroke-linecap="round"/><rect x="14" y="23" width="8" height="5" rx="1" fill="#213820"/></svg>`,
+  haengematte: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none"><path d="M5 13c4 13 22 13 26 0" stroke="#b3824d" stroke-width="2.5" stroke-linecap="round"/><path d="M7 14c6 9 16 9 22 0" fill="#efe4ce" stroke="#d4c3a3" stroke-width="1.5"/></svg>`,
+  sitzgruppe: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="#9e7347" stroke-width="2.4" stroke-linecap="round"><path d="M9 16h18M12 16v12M24 16v12M5 21h5M7 21v7M26 21h5M29 21v7"/></svg>`
+};
+
+const ZONE_ICONS = {
+  wildwiese: `<svg viewBox="0 0 36 36" width="26" height="26" fill="none"><rect x="4" y="6" width="28" height="24" rx="6" fill="#4f8239"/><path d="M11 26V15M18 26V12M25 26V16" stroke="#85bd66" stroke-width="2" stroke-linecap="round"/><circle cx="11" cy="14" r="2.2" fill="#ffe169"/><circle cx="18" cy="11" r="2.2" fill="#ffffff"/><circle cx="25" cy="15" r="2.2" fill="#e685b5"/></svg>`,
+  naturteich: `<svg viewBox="0 0 36 36" width="26" height="26" fill="none"><ellipse cx="18" cy="19" rx="14" ry="10" fill="#2e7d99" stroke="#8c918e" stroke-width="2.2"/><circle cx="14" cy="18" r="3" fill="#5da145"/><circle cx="22" cy="21" r="2.4" fill="#5da145"/><circle cx="15" cy="17" r="1.4" fill="#f7b2c4"/></svg>`,
+  kiesbeet: `<svg viewBox="0 0 36 36" width="26" height="26" fill="none"><rect x="4" y="6" width="28" height="24" rx="6" fill="#cbb78c"/><circle cx="12" cy="15" r="2.5" fill="#9c9e9b"/><circle cx="22" cy="21" r="3" fill="#888b87"/><circle cx="24" cy="13" r="1.6" fill="#a8946c"/><circle cx="13" cy="23" r="1.8" fill="#a8946c"/></svg>`,
+  mulchpfad: `<svg viewBox="0 0 36 36" width="26" height="26" fill="none"><path d="M10 30C10 20 26 16 26 6" stroke="#6e4c32" stroke-width="9" stroke-linecap="round"/><path d="M10 30C10 20 26 16 26 6" stroke="#8c6445" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/></svg>`,
+  naturstein_terrasse: `<svg viewBox="0 0 36 36" width="26" height="26" fill="none"><rect x="5" y="7" width="11" height="10" rx="2" fill="#949894"/><rect x="19" y="7" width="12" height="10" rx="2" fill="#828682"/><rect x="5" y="20" width="13" height="9" rx="2" fill="#828682"/><rect x="20" y="20" width="11" height="9" rx="2" fill="#949894"/></svg>`
+};
+
+function renderPlantCatalog() {
+  const query = document.getElementById('search-plant').value.trim().toLowerCase();
+  const origin = document.getElementById('filter-origin').value;
+  const cat = document.getElementById('filter-category').value;
+  const light = document.getElementById('filter-light').value;
+  const container = document.getElementById('plant-list');
+  container.innerHTML = '';
+
+  PLANTS.filter(p => {
+    if (origin !== 'all' && p.origin !== origin) return false;
+    if (cat !== 'all' && p.category !== cat) return false;
+    if (light !== 'all' && !p.light.includes(light)) return false;
+    if (query && !p.name.toLowerCase().includes(query) && !p.latin.toLowerCase().includes(query) && !p.ecoTags.join(' ').toLowerCase().includes(query)) return false;
+    return true;
+  }).forEach(p => {
+    const isSelected = p.id === state.selectedPlantId;
+    const card = document.createElement('div');
+    card.className = `item-card plant-card ${isSelected ? 'selected' : ''}`;
+    card.innerHTML = `
+      <div class="card-icon-badge" style="border-color:${p.foliageSummer}66">
+        <img src="./assets/plants/${p.id}.png" alt="" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <div class="item-card-top">
+          <strong>${p.name}</strong>
+          <span class="mini-dot ${p.origin}" title="${originLabel(p.origin)}"></span>
+        </div>
+        <small class="latin-line">${p.latin}</small>
+        <div class="card-meta-row">
+          <span>${p.minHeight}–${p.maxHeight} m</span>
+          ${isSelected ? '<span class="active-pill">Aktiv</span>' : ''}
+        </div>
+      </div>
+    `;
+    card.onclick = () => {
+      state.selectedPlantId = p.id;
+      state.nurseryForm = p.nurseryForms[0].id;
+      state.nurseryHeight = p.defaultHeight;
+      setToolMode('place', `Platzieren: ${p.name}`);
+      updateNurseryConfigurator();
+      renderPlantCatalog();
+    };
+    container.appendChild(card);
+  });
+}
+
+function updateNurseryConfigurator() {
+  const p = PLANTS.find(x => x.id === state.selectedPlantId);
+  if (!p) return;
+  document.getElementById('selected-plant-name').textContent = p.name;
+  document.getElementById('selected-plant-latin').textContent = p.latin;
+  document.getElementById('selected-plant-asset-id').textContent = `assets/plants/${p.id}.png`;
+  const thumb = document.getElementById('selected-plant-thumb');
+  if (thumb) { thumb.style.display = 'block'; thumb.src = `./assets/plants/${p.id}.png`; }
+  document.getElementById('selected-plant-desc').textContent = p.desc;
+
+  const badge = document.getElementById('selected-plant-origin-badge');
+  badge.className = `origin-badge origin-${p.origin}`;
+  badge.textContent = originLabel(p.origin);
+
+  const formSelect = document.getElementById('nursery-form');
+  formSelect.innerHTML = '';
+  p.nurseryForms.forEach(nf => {
+    const opt = document.createElement('option');
+    opt.value = nf.id;
+    opt.textContent = nf.label;
+    formSelect.appendChild(opt);
+  });
+  formSelect.value = state.nurseryForm;
+
+  const heightSlider = document.getElementById('nursery-height');
+  heightSlider.min = p.minHeight;
+  heightSlider.max = p.maxHeight;
+  heightSlider.value = state.nurseryHeight;
+  document.getElementById('nursery-height-val').textContent = `${state.nurseryHeight.toFixed(1)} m`;
+
+  const tagsEl = document.getElementById('selected-plant-eco');
+  tagsEl.innerHTML = p.ecoTags.map(t => `<span class="eco-tag ${t.includes('⚠️') || t.includes('🚨') ? 'tag-warn' : ''}">${t}</span>`).join('');
+}
+
+function updateFenceFocusBox() {
+  const f = FENCES.find(x => x.id === state.selectedFenceId) || FENCES[0];
+  if (!f) return;
+  const nameEl = document.getElementById('selected-fence-name');
+  const descEl = document.getElementById('selected-fence-desc');
+  const iconEl = document.getElementById('selected-fence-icon');
+  if (nameEl) nameEl.textContent = f.name;
+  if (descEl) descEl.textContent = f.desc;
+  if (iconEl) iconEl.innerHTML = FENCE_ICONS[f.id] || '🌿';
+}
+
+function renderFenceCatalog() {
+  updateFenceFocusBox();
+  const container = document.getElementById('fence-list');
+  container.innerHTML = '';
+  FENCES.forEach(f => {
+    const isSelected = f.id === state.selectedFenceId;
+    const card = document.createElement('div');
+    card.className = `item-card ${isSelected ? 'selected' : ''}`;
+    card.innerHTML = `
+      <div class="card-icon-badge">
+        ${FENCE_ICONS[f.id] || `<span class="item-swatch" style="background:${f.color}"></span>`}
+      </div>
+      <div class="card-body">
+        <div class="item-card-top">
+          <strong>${f.name}</strong>
+          ${isSelected ? '<span class="active-pill">Aktiv</span>' : ''}
+        </div>
+        <small>${f.desc}</small>
+      </div>
+    `;
+    card.onclick = () => {
+      state.selectedFenceId = f.id;
+      setToolMode('place', `Ziehen: ${f.name} (Start/Ziel klicken)`);
+      renderFenceCatalog();
+    };
+    container.appendChild(card);
+  });
+}
+
+function updateStructureFocusBox() {
+  const s = STRUCTURES.find(x => x.id === state.selectedStructId) || STRUCTURES[0];
+  if (!s) return;
+  const nameEl = document.getElementById('selected-struct-name');
+  const descEl = document.getElementById('selected-struct-desc');
+  const iconEl = document.getElementById('selected-struct-icon');
+  if (nameEl) nameEl.textContent = s.name;
+  if (descEl) descEl.textContent = s.desc;
+  if (iconEl) iconEl.innerHTML = STRUCT_ICONS[s.id] || '🏡';
+}
+
+function renderStructureAndZoneCatalog() {
+  updateStructureFocusBox();
+  const sContainer = document.getElementById('structure-list');
+  sContainer.innerHTML = '';
+  STRUCTURES.forEach(s => {
+    const isSelected = s.id === state.selectedStructId && state.toolMode === 'place';
+    const card = document.createElement('div');
+    card.className = `item-card ${isSelected ? 'selected' : ''}`;
+    card.innerHTML = `
+      <div class="card-icon-badge">
+        ${STRUCT_ICONS[s.id] || `<span class="item-swatch" style="background:${s.color}"></span>`}
+      </div>
+      <div class="card-body">
+        <div class="item-card-top">
+          <strong>${s.name}</strong>
+          ${isSelected ? '<span class="active-pill">Aktiv</span>' : ''}
+        </div>
+        <small>${s.desc}</small>
+      </div>
+    `;
+    card.onclick = () => {
+      state.selectedStructId = s.id;
+      setToolMode('place', `Platzieren: ${s.name}`);
+      renderStructureAndZoneCatalog();
+    };
+    sContainer.appendChild(card);
+  });
+
+  const zContainer = document.getElementById('zone-list');
+  zContainer.innerHTML = '';
+  GROUND_ZONES.forEach(z => {
+    const isSelected = z.id === state.selectedZoneId && state.toolMode === 'zone';
+    const card = document.createElement('div');
+    card.className = `item-card ${isSelected ? 'selected' : ''}`;
+    card.innerHTML = `
+      <div class="card-icon-badge">
+        ${ZONE_ICONS[z.id] || `<span class="item-swatch" style="background:${z.color}"></span>`}
+      </div>
+      <div class="card-body">
+        <div class="item-card-top">
+          <strong>${z.name}</strong>
+          ${isSelected ? '<span class="active-pill">Aktiv</span>' : ''}
+        </div>
+        <small>${z.desc}</small>
+      </div>
+    `;
+    card.onclick = () => {
+      state.selectedZoneId = z.id;
+      setToolMode('zone', `Boden-Zone: ${z.name}`);
+      renderStructureAndZoneCatalog();
+    };
+    zContainer.appendChild(card);
+  });
+}
 
 function updateEcologyAndFauna() {
   const sObj = currentSeason();
@@ -1521,6 +2246,21 @@ function toggleSidebar(forceCollapsed = null) {
 
 document.getElementById('btn-toggle-sidebar').addEventListener('click', () => toggleSidebar());
 reopenPillEl.addEventListener('click', () => toggleSidebar(false));
+
+// Collapsible Season Drawer
+const seasonDrawerEl = document.getElementById('phenology-drawer');
+const btnToggleSeasonDrawer = document.getElementById('btn-toggle-season-drawer');
+const btnCollapseSeason = document.getElementById('btn-collapse-season');
+
+function toggleSeasonDrawer(forceOpen = null) {
+  const isCollapsed = seasonDrawerEl.classList.contains('collapsed');
+  const nextOpen = forceOpen !== null ? forceOpen : isCollapsed;
+  seasonDrawerEl.classList.toggle('collapsed', !nextOpen);
+  btnToggleSeasonDrawer.classList.toggle('active-btn', nextOpen);
+}
+
+btnToggleSeasonDrawer.addEventListener('click', () => toggleSeasonDrawer());
+btnCollapseSeason.addEventListener('click', () => toggleSeasonDrawer(false));
 
 document.getElementById('btn-toggle-time').addEventListener('click', e => {
   state.timeOfDay = state.timeOfDay === 'day' ? 'night' : 'day';
